@@ -38,6 +38,10 @@ export async function readAll() {
     two.push({ row: i, task: id, name: str(r[1]), owner: str(r[2]), budget: num(r[3]), status: str(r[4]), prev: str(r[5]), goal: str(r[6]) });
   });
 
+  /* งบรายกิจกรรม: ชีท Gantt คอลัมน์ D ว่าง → ใช้คอลัมน์ "งบประมาณ" ใน 2 Week Target แทน */
+  const twoBudget = Object.fromEntries(two.filter(x => x.budget).map(x => [x.task, x.budget]));
+  tasks.forEach(t => { if (!t.budget && twoBudget[t.id]) { t.budget = twoBudget[t.id]; t.budgetFrom = 'two'; } });
+
   /* ---- ตารางที่มีหัวคอลัมน์ ---- */
   const table = t => {
     const rows = V[t] || [];

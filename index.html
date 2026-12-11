@@ -1584,6 +1584,8 @@ function fromSheet(raw){
   /* ส่วนที่ชีทยังไม่มี → ทำให้ base ว่าง เพื่อให้บันทึกครั้งแรกเขียนลงชีท (seed) */
   const base=dataPart(out);
   base.tasks.forEach(t=>{const c=ctl[t.id];if(!c||!c.cpmPred){t.pred=null;t.longLead=null}});
+  const fromTwo=new Set(raw.tasks.filter(t=>t.budgetFrom==='two').map(t=>t.id));   // งบที่ยังอยู่แค่ใน 2 Week Target → คัดลอกลงคอลัมน์งบของ Gantt
+  base.tasks.forEach(t=>{if(fromTwo.has(t.id))t.budget=null});
   APP_KEYS.forEach(k=>{if(app[k]===undefined||app[k]==='')delete base.app[k]});
   if(!raw.hasPayments)base.payments=null;
   return {state:out,base};

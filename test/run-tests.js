@@ -14,6 +14,8 @@ try {
     assert.equal(j.tasks.length, 82); assert.equal(j.groups.length, 12);
     assert.equal(j.tasks.find(x => x.id === 'D2').start, '2026-10-31', 'Buddhist-year serial converted');
     assert.equal(j.tasks.find(x => x.id === 'B3').startFormula, true);
+    assert.equal(j.tasks.find(x => x.id === 'A5').budget, 1480000, 'budget taken from 2 Week Target');
+    assert.equal(j.tasks.reduce((a, x) => a + x.budget, 0), 1773000);
   });
   await t('writes % only to non-formula cells', async () => {
     await save({ tasks: { upsert: [{ id: 'A5', pkg: 'A', fields: { pct: 40, dur: 30 } }] } });
@@ -26,6 +28,11 @@ try {
     assert.equal(i, rowOf(g, 'C7') + 1);
     assert.equal(g[h][5], `=MIN(F${h + 2}:F${i + 1})`);
     assert.equal(g[i][7], `=F${i + 1}+G${i + 1}-1`);
+  });
+  await t('budget edit also updates 2 Week Target', async () => {
+    await save({ tasks: { upsert: [{ id: 'B4', pkg: 'B', fields: { budget: 250000 } }] } });
+    const two = tab('2 Week Target'), g = tab('Gantt');
+    assert.equal(two[rowOf(two, 'B4')][3], 250000); assert.equal(g[rowOf(g, 'B4')][3], 250000);
   });
   await t('deletes a task row', async () => {
     await save({ tasks: { remove: ['C9'] } });

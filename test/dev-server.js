@@ -23,7 +23,7 @@ export function buildFixture() {
       const r = rows.length; rowOf[t.id] = r;
       let F = t.fix ? serial(t.fix) : `=MAX(H${(rowOf[(t.pred.match(/^[A-Z]+\d+(-\d+)?/) || [])[0]] ?? h) + 1}+1+0)`;
       if (t.id === 'D2') F = serial(t.fix) + 198327;           // ปี พ.ศ. ที่พิมพ์ลงเซลล์ (เหมือนชีทจริง)
-      rows.push([t.id, t.name, t.owner, t.budget || '', t.refPred || '–', F, t.dur, `=F${r + 1}+G${r + 1}-1`, t.pct / 100, t.crit ? 'Y' : '', t.detail, t.note, '', '=IF(M1>0,"",)']);
+      rows.push([t.id, t.name, t.owner, '', t.refPred || '–', F, t.dur, `=F${r + 1}+G${r + 1}-1`, t.pct / 100, t.crit ? 'Y' : '', t.detail, t.note, '', '=IF(M1>0,"",)']);
     }
   }
   const two = [];
@@ -31,7 +31,7 @@ export function buildFixture() {
     const items = D.two.filter(x => D.tasks.find(t => t.id === x.task)?.pkg === g.id);
     if (!items.length) continue;
     two.push(two.length ? [g.id, g.name] : [g.id, g.name, '', 'งบประมาณ', 'สถานะปัจจุบัน', 'งานก่อนหน้า', 'เป้าหมาย']);
-    items.forEach(x => two.push([x.task, x.name, x.owner, '', x.status, x.prev, x.goal]));
+    items.forEach(x => two.push([x.task, x.name, x.owner, D.tasks.find(t => t.id === x.task)?.budget || '', x.status, x.prev, x.goal]));
   }
   const LOGH = ['requestId', 'revision', 'week', 'taskId', 'goal', 'planned', 'actual', 'output', 'blocker', 'decision', 'nextAction', 'nextDue', 'evidence', 'approved', 'updatedAt', 'updatedBy'];
   const logRows = [LOGH, ...D.log.map((l, i) => ['req-' + i, 1, l.week, l.task, l.goal, l.planned, l.actual, l.output, l.blocker, l.decision, l.next, l.due, l.link, 'FALSE', '2026-12-02 16:26:44', 'kccorp003@gmail.com'])];

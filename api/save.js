@@ -183,6 +183,19 @@ async function syncTwo(p, m, ctx) {
   ctx.summary.push(`2 Week Target: ${up.length} แก้ไข, ${rm.length} ลบ`);
 }
 
+/* งบที่แก้บนเว็บ → อัปเดตคอลัมน์ "งบประมาณ" ใน 2 Week Target ด้วย (ถ้างานนั้นมีแถวอยู่) */
+async function syncTwoBudget(p, m) {
+  const up = (p.tasks?.upsert || []).filter(t => 'budget' in (t.fields || {}));
+  if (!up.length || !m[TAB.two]) return;
+  const [rows] = await getValues([rangeOf(TAB.two, 'A:D')], 'FORMULA');
+  const vals = [];
+  for (const t of up) {
+    const i = rows.findIndex(r => str(r?.[0]) === t.id);
+    if (i >= 0 && !isFormula(rows[i][3])) putCell(vals, TAB.two, i, 3, Number(t.fields.budget) || '');
+  }
+  await writeValues(vals, 'RAW');
+}
+
 /* ---------- HUB_Weekly_Log ---------- */
 async function syncLog(p, m, ctx) {
   const up = p.log?.upsert || [], rm = p.log?.remove || [];
@@ -249,7 +262,7 @@ export default async function handler(req, res) {
     const ctx = { summary: [], fixToControl: new Map(), user: str(p.user) || 'dashboard' };
     await syncGantt(p, m, ctx);
     await syncControl(p, m, ctx);
-    if (m[TAB.two]) await syncTwo(p, m, ctx);
+    if (m[TAB.two]) { await syncTwo(p, m, ctx); await syncTwoBudget(p, m); }
     await syncLog(p, m, ctx);
     const out = {};
     const settings = Object.fromEntries(Object.entries(p.settings || {}).map(([k, v]) => [SETTING_KEYS[k] || k, v]));
