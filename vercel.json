@@ -1,0 +1,9 @@
+{
+  "functions": {
+    "api/save.js": { "maxDuration": 30 },
+    "api/data.js": { "maxDuration": 15 }
+  },
+  "headers": [
+    { "source": "/api/(.*)", "headers": [{ "key": "Cache-Control", "value": "no-store" }] }
+  ]
+}

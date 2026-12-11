@@ -1,0 +1,1706 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SIDA HUB Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com/3.4.16"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+<style>
+:root{--canvas:#F5F7FA;--surface:#fff;--line:#E2E8F0;--navy:#1E3A5F;--ink:#1E293B;--sub:#64748B;
+  --blue:#4C7BD9;--teal:#14917F;--teal-bg:#CCFBF1;--slate:#64748B;--amber:#D97706;--amber-bg:#FEF3C7;--rose:#D9485F;
+  --edit-bg:#EFF6FF;--edit-ink:#1D4ED8;--edit-line:#BFDBFE}
+*{box-sizing:border-box}
+body{margin:0;background:var(--canvas);color:var(--ink);font-family:Sarabun,system-ui,sans-serif;font-size:14px;line-height:1.55}
+h1,h2,h3,.font-head{font-family:Prompt,Sarabun,sans-serif}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 1px 2px rgba(15,23,42,.05)}
+.card-h{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:12px 16px 0}
+.card-h h3{font-size:14px;font-weight:600;color:var(--navy);margin:0}
+.edit{background:var(--edit-bg);color:var(--edit-ink);border:1px solid var(--edit-line);border-radius:6px;padding:2px 6px;font:inherit;min-width:0;max-width:100%}
+.edit:focus,.btn:focus-visible,.seg button:focus-visible,.tab:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:8px;padding:5px 10px;font-size:13px;cursor:pointer;white-space:nowrap}
+.btn:hover{background:#F1F5F9}
+.btn.pri{background:var(--navy);border-color:var(--navy);color:#fff}
+.btn.on{background:var(--edit-bg);border-color:var(--edit-line);color:var(--edit-ink);font-weight:600}
+.btn.danger{color:var(--rose)}
+.btn svg{width:15px;height:15px;flex:none}
+.seg{display:inline-flex;background:#F1F5F9;border:1px solid var(--line);border-radius:8px;padding:2px;white-space:nowrap}
+.seg button{border:0;background:transparent;border-radius:6px;padding:3px 10px;font:inherit;font-size:12.5px;color:var(--sub);cursor:pointer}
+.seg button.on{background:#fff;color:var(--navy);font-weight:600;box-shadow:0 1px 2px rgba(15,23,42,.12)}
+.badge{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:1px 8px;font-size:11.5px;font-weight:600;white-space:nowrap}
+.b-vat{background:#E0F2FE;color:#0369A1}.b-ok{background:var(--teal-bg);color:#0F766E}.b-warn{background:var(--amber-bg);color:#B45309}
+.b-bad{background:#FFE4E6;color:#BE123C}.b-gray{background:#F1F5F9;color:var(--sub)}
+#topbar{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--line);min-height:64px;display:flex;align-items:center;gap:10px;padding:6px 12px;flex-wrap:wrap}
+#brand{min-width:200px;max-width:300px}
+#projName{border:1px solid transparent;border-radius:6px;font-family:Prompt;font-weight:600;color:var(--navy);width:100%;padding:0 4px;background:transparent;font-size:14px}
+#projName:hover,#projName:focus{border-color:var(--edit-line);background:var(--edit-bg)}
+#tabs{display:flex;gap:2px;margin:0 auto;overflow-x:auto;max-width:100%}
+.tab{border:0;background:transparent;padding:6px 10px;border-radius:8px;font:500 13px Prompt,sans-serif;color:var(--sub);cursor:pointer;white-space:nowrap;display:flex;gap:5px;align-items:center}
+.tab svg{width:15px;height:15px}
+.tab.on{background:var(--navy);color:#fff}
+.lbl{display:none}
+@media(max-width:700px){#topbar{position:static}}
+@media(min-width:1800px){.lbl{display:inline}}
+table.grid-t{border-collapse:collapse;width:100%}
+.grid-t th{background:var(--navy);color:#fff;font:500 12px Prompt,sans-serif;padding:7px 8px;text-align:left;white-space:nowrap}
+.grid-t td{border-bottom:1px solid var(--line);padding:6px 8px;vertical-align:middle}
+.grid-t tfoot td{font-weight:700;background:#F1F5F9}
+/* Gantt */
+.gantt{display:flex;overflow:hidden}
+.g-left{flex:none;overflow-x:auto;border-right:2px solid var(--line)}
+.g-split{flex:none;width:6px;cursor:col-resize;background:#F1F5F9}
+.g-right{flex:1;min-width:0;overflow-x:auto}
+.g-axis{flex:none;width:42px;border-left:1px solid var(--line);position:relative}
+.g-head{height:46px;background:var(--navy);color:#fff;font:500 11.5px Prompt,sans-serif;display:flex}
+.g-head>div{flex:none;display:flex;flex-direction:column;justify-content:center;padding:0 6px;border-right:1px solid rgba(255,255,255,.15);overflow:hidden;white-space:nowrap}
+.g-row{height:30px;display:flex;border-bottom:1px solid var(--line)}
+.g-row>div{flex:none;display:flex;align-items:center;padding:0 4px;overflow:hidden;white-space:nowrap;font-size:12.5px}
+.g-row .edit{width:100%;height:24px;font-size:12px}
+.g-brow{height:30px;display:flex;border-bottom:1px solid var(--line);font-size:11px}
+.g-brow>div{flex:none;display:flex;align-items:center;justify-content:flex-end;padding:0 4px;border-right:1px solid #F1F5F9;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden}
+.g-blabel{height:30px;display:flex;align-items:center;justify-content:flex-end;gap:6px;padding:0 10px;border-bottom:1px solid var(--line);font-weight:600;font-size:12px;white-space:nowrap}
+.clickable{cursor:pointer}.clickable:hover{filter:brightness(.97)}
+/* Forecast matrix */
+.fc-wrap{overflow-x:auto;position:relative}
+.fc{table-layout:fixed;border-collapse:separate;border-spacing:0;font-size:12px}
+.fc th{background:var(--navy);color:#fff;font:500 11.5px Prompt,sans-serif;height:44px;padding:0 6px;text-align:right}
+.fc td{height:32px;padding:0 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.fc th:first-child,.fc td:first-child{position:sticky;left:0;z-index:3;text-align:left;border-right:1px solid var(--line)}
+.fc td:first-child{background:#fff}
+.fc tr.sum td{font-weight:600;background:#F8FAFC}
+.fc tr.fcst td{background:var(--amber-bg)}
+.fc tr.act td{background:var(--teal-bg)}
+.fc .edit{width:100%;height:24px;text-align:right;font-size:11.5px;padding:0 4px}
+#modal{position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:90;display:none;align-items:flex-start;justify-content:center;padding:24px 12px;overflow:auto}
+#modal.show{display:flex}
+#toasts{position:fixed;right:16px;bottom:16px;z-index:100;display:flex;flex-direction:column;gap:8px;max-width:420px}
+.toast{border-radius:10px;padding:10px 14px;color:#fff;background:var(--navy);box-shadow:0 8px 24px rgba(15,23,42,.2)}
+.toast.err{background:var(--rose)}.toast.ok{background:var(--teal)}
+.field label{display:block;font-size:12px;color:var(--sub);margin-bottom:2px}
+.field input,.field select{width:100%;height:32px}
+.print-title{display:none}
+@page{size:A4 landscape;margin:8mm}
+@media print{
+  body{background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact;font-size:12px}
+  #topbar,#toasts,#modal,.no-print,.g-split{display:none!important}
+  main{padding:0!important;max-width:none!important}
+  .print-title{display:block;margin-bottom:6px;border-bottom:2px solid var(--navy);padding-bottom:4px}
+  .card{box-shadow:none}
+  .g-row{height:24px!important}.g-row>div{font-size:11px}
+  .g-page+.g-page{break-before:page;page-break-before:always}
+  .card:not(.long),tr,.g-row,.g-brow,.keep{break-inside:avoid;page-break-inside:avoid}
+  thead{display:table-header-group}
+  .g-left,.g-right,.fc-wrap,.scroll-x{overflow:visible!important}
+  .g-right{flex:none}
+  .fc th:first-child,.fc td:first-child{position:static}
+  .edit{background:transparent;border-color:transparent;color:var(--ink);appearance:none}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+table.grid-t td:first-child{white-space:nowrap}
+/* ===== v2: ปรับให้อ่านง่าย สบายตา ===== */
+body{font-size:14.5px;letter-spacing:.1px}
+.card{border-radius:14px;box-shadow:0 1px 3px rgba(15,23,42,.04)}
+.card-h{padding:14px 18px 0}
+.card-h h3{font-size:15px}
+/* หัวตาราง: เปลี่ยนจากแถบน้ำเงินเข้มเป็นพื้นอ่อน ลดความหนักตา */
+.grid-t th,.fc th{background:#EEF2F7;color:#334155;border-bottom:1px solid #D5DDE8}
+.g-head{background:#EEF2F7;color:#334155;border-bottom:1px solid #D5DDE8}
+.g-head>div{border-right:1px solid #DFE5EE}
+.grid-t tbody tr:nth-child(even) td{background:#FAFBFD}
+.grid-t tbody tr:hover td{background:#F1F5FB}
+.grid-t td{padding:8px 10px}
+/* ช่องแก้ไข: ดูเป็นข้อความปกติ จะเห็นกรอบเมื่อชี้/คลิก (เดิมเป็นกล่องฟ้าทุกช่อง) */
+.g-row .edit,.fc .edit,.grid-t .edit{background:transparent;border-color:transparent;color:var(--ink)}
+.g-row .edit:hover,.fc .edit:hover,.grid-t .edit:hover{background:var(--edit-bg);border-color:var(--edit-line)}
+.g-row .edit:focus,.fc .edit:focus,.grid-t .edit:focus{background:#fff;border-color:var(--blue)}
+.fc .edit{border-bottom:1px dashed #C7D2E3}
+/* แถว Gantt: สลับสีบาง ๆ ช่วยไล่สายตาแถวยาว */
+.g-left .g-row:nth-child(odd){background:#FBFCFE}
+.g-row:hover{background:#F1F5FB!important}
+/* แถวสรุปใน Forecast: สีอ่อนลง ใช้แถบสีด้านซ้ายแทนการระบายทั้งแถว */
+.fc tr.fcst td{background:#FFFBEB}
+.fc tr.fcst td:first-child{box-shadow:inset 4px 0 0 #E0A458}
+.fc tr.act td{background:#F0FBF8}
+.fc tr.act td:first-child{box-shadow:inset 4px 0 0 #3FB3A0}
+/* ป้ายสถานะ: อ่อนลงเล็กน้อย */
+.b-bad{background:#FCE9E9;color:#A3191A}.b-warn{background:#FEF5DC;color:#7A5200}.b-ok{background:#E3F6F2;color:#0F766E}.b-vat{background:#EAF2FD;color:#2F5FB3}
+.tab.on{background:#EAF0F8;color:var(--navy);box-shadow:inset 0 -2px 0 var(--navy);border-radius:8px 8px 0 0}
+
+/* ===== v3 Dashboard ===== */
+.muted{color:#667085}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px;vertical-align:middle}
+.hero{display:grid;grid-template-columns:auto 1fr auto;gap:20px;align-items:center;background:var(--hbg);border:1px solid color-mix(in srgb,var(--hc) 35%,transparent);border-left:6px solid var(--hc);border-radius:14px;padding:14px 20px}
+.hero-badge{display:flex;gap:12px;align-items:center;color:var(--hink)}
+.hero-badge svg{width:34px;height:34px;color:var(--hc);stroke-width:2.2}
+.hero-badge small{display:block;font-size:12px;opacity:.8}
+.hero-badge b{font:700 22px Prompt,sans-serif}
+.hero-msg{display:flex;flex-direction:column;gap:2px;color:#1E293B;border-left:1px solid color-mix(in srgb,var(--hc) 30%,transparent);padding-left:20px}
+.hero-msg>b{font:600 15px Prompt,sans-serif;color:var(--hink)}
+.hero-msg span{font-size:14px;color:#334155}
+.hero-count{text-align:right;background:#fff;border-radius:12px;padding:8px 16px;border:1px solid #E5E9F0}
+.hero-count small{display:block;font-size:11.5px;color:#667085}
+.hero-count b{font:700 30px/1.1 Prompt,sans-serif;color:var(--navy)}
+.hero-count span{font-size:12.5px;color:#475569;margin-left:4px}
+@media(max-width:900px){.hero{grid-template-columns:1fr}.hero-msg{border-left:0;padding-left:0}.hero-count{text-align:left}}
+.kpi{padding:14px 18px;display:flex;flex-direction:column;gap:10px}
+.kpi-h{display:flex;justify-content:space-between;color:#667085;font-size:13px}
+.kpi-h svg{width:17px;height:17px}
+.kpi-big{font:700 30px/1.15 Prompt,sans-serif;color:var(--navy);display:flex;align-items:baseline;gap:8px}
+.kpi-big span{font:500 13px Sarabun,sans-serif;color:#667085}
+.kpi-foot{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:#475569}
+.kpi-legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:#475569}
+.kpi-legend i,.lg i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;vertical-align:0}
+.kpi-rows{display:grid;grid-template-columns:1fr auto;gap:3px 10px;font-size:13px;color:#475569}
+.kpi-rows b{color:#1E293B;text-align:right}
+.tick{display:inline-block;width:2px;height:11px;background:#191919;margin-right:6px;vertical-align:-1px}
+.note-warn{display:flex;gap:6px;align-items:flex-start;font-size:12px;color:#7A5200;background:#FEF8E7;border-radius:8px;padding:6px 10px}
+.note-warn svg{width:14px;height:14px;flex:none;margin-top:2px}
+.seg-bar{display:flex;gap:2px;width:100%;border-radius:5px;overflow:hidden;background:#fff}
+.seg-bar>div{display:flex;align-items:center;justify-content:center;font:600 11px Sarabun;min-width:3px}
+.seg-bar>div:first-child{border-radius:4px 0 0 4px}.seg-bar>div:last-child{border-radius:0 4px 4px 0}
+.seg-bar.empty{background:#F1F3F6}
+.bullet{position:relative;flex:1 1 60px;min-width:60px;background:#EDF0F4;border-radius:4px}
+.kpi .bullet,.u-bar .bullet{flex:none;width:100%}
+.bullet-fill{height:100%;border-radius:4px}
+.bullet-mark{position:absolute;top:-3px;bottom:-3px;width:2px;background:#191919;border-radius:1px}
+.var-chip{display:inline-block;min-width:48px;text-align:center;border-radius:6px;padding:1px 6px;font:600 12px Sarabun;font-variant-numeric:tabular-nums}
+.var-chip.bad{background:#FCE9E9;color:#A3191A}.var-chip.warn{background:#FEF5DC;color:#7A5200}.var-chip.ok{background:#E7F7EA;color:#0B6B1C}.var-chip.neu{background:#EEF1F5;color:#475569}
+.st-pill{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;background:var(--t);color:#1E293B;border-radius:999px;padding:1px 9px 1px 3px;font-size:11.5px;font-weight:600}
+.st-pill i{font-style:normal;width:16px;height:16px;border-radius:50%;background:var(--c);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:9px}
+.list{padding:8px 10px 4px;display:flex;flex-direction:column}
+.u-row,.a-row{display:grid;grid-template-columns:62px 1fr 130px 34px;gap:10px;align-items:center;border:0;background:none;text-align:left;font:inherit;padding:7px 8px;border-radius:8px;cursor:pointer;border-bottom:1px solid #F1F3F6}
+.a-row{grid-template-columns:44px 74px 1fr auto}
+.u-row:hover,.a-row:hover{background:#F5F8FC}
+.u-id{font-weight:700;color:#1E293B;border-left:4px solid var(--c);padding-left:7px;white-space:nowrap}
+.crit-dot{color:#A3191A;font-size:10px;margin-left:3px}
+.u-name{min-width:0;display:flex;flex-direction:column}
+.u-name>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#1E293B}
+.u-name small{font-size:11.5px;color:#667085;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.u-bar{display:flex;flex-direction:column;gap:5px}.u-bar small{font-size:11px;color:#667085}
+.u-gap{font:700 15px Prompt;text-align:right}
+.a-date{display:flex;flex-direction:column;align-items:center;line-height:1.05;background:#F1F5FA;border-radius:8px;padding:4px 0;font-size:11px;color:#475569}
+.a-date b{font:700 17px Prompt;color:var(--navy)}
+.a-kind{font-size:11.5px;font-weight:600;border-radius:6px;padding:2px 8px;text-align:center}
+.a-kind.start{background:#EAF2FD;color:#1757ac}.a-kind.due{background:#FFF1E6;color:#9A4A0B}
+.list-foot{font-size:11.5px;color:#667085;padding:4px 18px 12px}
+.empty-msg{color:#667085;padding:24px;text-align:center}
+.lg-row{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:#475569}
+.pk-t{width:100%;border-collapse:collapse;min-width:900px}
+.pk-t th{font:500 12px Prompt,sans-serif;color:#667085;text-align:left;padding:8px 10px;border-bottom:1px solid #E5E9F0}
+.pk-t td{padding:9px 10px;border-bottom:1px solid #F1F3F6;vertical-align:middle;font-size:13px}
+.pk-t tr:hover td{background:#F8FAFD}
+.pk-t th.num,.pk-t td.num{text-align:right}
+.pk-name{display:flex;gap:10px;align-items:center;min-width:0}
+.pk-name b{flex:none;width:26px;height:26px;border-radius:7px;background:color-mix(in srgb,var(--c) 15%,#fff);color:color-mix(in srgb,var(--c) 75%,#000);display:flex;align-items:center;justify-content:center;font:700 13px Prompt;border:1px solid color-mix(in srgb,var(--c) 40%,#fff)}
+.pk-name span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#1E293B}
+.mini-tl{position:relative;height:18px;background:#F6F8FA;border-radius:4px}
+.mini-tl>i{position:absolute;top:0;bottom:0;width:1px;background:#E3E7ED}
+.mini-span{position:absolute;top:4px;height:10px;background:#C9D3E0;border-radius:3px;overflow:hidden}
+.mini-span>div{height:100%;background:#1757ac}
+.mini-cut{position:absolute;top:-2px;bottom:-2px;width:2px;background:#D97706;border-radius:1px}
+.settings summary{cursor:pointer;display:flex;gap:10px;align-items:center;padding:14px 18px;font:600 14px Prompt,sans-serif;color:var(--navy);list-style:none}
+.settings summary svg{width:17px;height:17px}
+.settings summary .muted{font:400 12.5px Sarabun;margin-left:auto}
+.settings[open] summary{border-bottom:1px solid #EEF1F5;margin-bottom:10px}
+@media print{.hero{break-inside:avoid}.settings{display:none}}
+
+.sync{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 11px;font:500 12px Sarabun,sans-serif;border:1px solid transparent;cursor:pointer;white-space:nowrap;max-width:260px}
+.sync svg{width:14px;height:14px;flex:none}.sync span{overflow:hidden;text-overflow:ellipsis}
+.sync-ok{background:#E7F7EA;color:#0B6B1C;border-color:#BFE8C6}.sync-wait{background:#EEF4FD;color:#1757ac;border-color:#CFE0F7}
+.sync-err{background:#FCE9E9;color:#A3191A;border-color:#F3C2C2}.sync-off{background:#F1F3F6;color:#475569;border-color:#E2E6EC}
+.sync svg.lucide-loader{animation:spin 1.4s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+@media print{.sync{display:none}}
+</style>
+</head>
+<body>
+<header id="topbar">
+  <div id="brand">
+    <input id="projName" data-k="name" aria-label="ชื่อโครงการ" title="คลิกเพื่อแก้ไขชื่อโครงการ">
+    <div id="projBadge" class="badge b-gray" style="margin-left:4px"></div>
+  </div>
+  <nav id="tabs" aria-label="เมนูหลัก"></nav>
+  <div style="display:flex;gap:6px;align-items:center;margin-left:auto;flex-wrap:wrap;justify-content:flex-end;max-width:100%">
+    <button class="btn pri" data-act="addMenu" title="เพิ่มข้อมูล"><i data-lucide="plus"></i>เพิ่มข้อมูล</button>
+    <button class="btn" data-act="undo" title="เลิกทำการแก้ไขล่าสุด (Ctrl+Z)"><i data-lucide="undo-2"></i><span class="lbl">เลิกทำ</span></button>
+    <button id="syncBadge" class="sync sync-wait" data-act="reloadSheet"></button>
+    <div id="vatTop"></div>
+    <button class="btn" data-act="io" title="Import/Export CSV (Excel)"><i data-lucide="file-spreadsheet"></i><span class="lbl">Import/Export CSV</span></button>
+    <button class="btn" data-act="line" title="คัดลอกสรุปส่ง LINE"><i data-lucide="message-circle"></i><span class="lbl">คัดลอกสรุปส่ง LINE</span></button>
+    <button class="btn" data-act="print" title="พิมพ์/Export PDF (A4)"><i data-lucide="printer"></i><span class="lbl">พิมพ์/PDF</span></button>
+    <button class="btn" data-act="reloadSheet" title="โหลดข้อมูลล่าสุดจาก Google Sheet"><i data-lucide="refresh-cw"></i><span class="lbl">โหลดจากชีท</span></button>
+  </div>
+</header>
+<main id="main" style="padding:16px;max-width:1920px;margin:0 auto"></main>
+<div id="modal" role="dialog" aria-modal="true"></div>
+<div id="toasts" aria-live="polite"></div>
+<input type="file" id="fileCsv" accept=".csv,text/csv" hidden>
+<input type="file" id="fileJson" accept=".json,application/json" hidden>
+
+<script>
+'use strict';
+/* ============ ค่าคงที่และข้อมูลตั้งต้น ============ */
+const KEY='sida-hub-dashboard-v1';
+const TH_M=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+/* ข้อมูลจาก Gantt_โครงการสีดา.xlsx (ปี พ.ศ. ที่ปนในเซลล์แปลงเป็น ค.ศ. แล้ว) */
+const DATA={"groups":[{"id":"A","name":"ที่ดินและสิทธิ์"},{"id":"B","name":"ใบอนุญาตและหน่วยงานรัฐ"},{"id":"C","name":"ออกแบบและวิศวกรรม"},{"id":"D","name":"งานดินและเตรียมพื้นที่ (รวมรื้อถอน)"},{"id":"E","name":"ถังเก็บและระบบท่อ"},{"id":"F","name":"ปั๊มหน้าลาน"},{"id":"G","name":"Hub ขายส่งและรถขนส่ง"},{"id":"H","name":"อาคารและสิ่งปลูกสร้าง บริเวณปั๊ม"},{"id":"I","name":"โรงแรมและพื้นที่เช่า"},{"id":"J","name":"ไฟฟ้า สื่อสาร ระบบควบคุม และความปลอดภัย"},{"id":"K","name":"ทดสอบ รับมอบ และ Go-Live"},{"id":"L","name":"บริหารโครงการและการเงิน"}],"tasks":[{"id":"A1","name":"ตรวจโฉนดและยืนยันอำเภอ (ค่าใช้ประโยชน์ที่ดินแรกเริ่มและค่าเช่าเดือนแรก)","owner":"ส้มโอ","pkg":"A","dur":2,"pred":"-","fix":"2026-10-28","pct":100.0,"crit":false,"detail":"","note":"","refPred":"–","budget":0},{"id":"A2","name":"ทำสัญญาเช่า","owner":"ส้มโอ","pkg":"A","dur":3,"pred":"-","fix":"2026-10-26","pct":100.0,"crit":false,"detail":"","note":"","refPred":"–","budget":0},{"id":"A3","name":"ตรวจสีผังเมือง","owner":"ไหม","pkg":"A","dur":30,"pred":"-","fix":"2026-10-01","pct":100.0,"crit":false,"detail":"","note":"","refPred":"–","budget":0},{"id":"A4-1","name":"สำรวจสภาพโครงสร้างอาคารเดิม (โครงปั๊มเก่า/อาคารให้เช่า) ตรวจกำลังคอนกรีต เหล็กเสริม รอยร้าว การทรุดตัว","owner":"โด่ง + ผู้รับเหมา","pkg":"A","dur":7,"pred":"-","fix":"2026-12-04","pct":100.0,"crit":false,"detail":"","note":"","refPred":"","budget":0},{"id":"A4-2","name":"สำรวจสภาพโครงสร้างอาคารเดิม (โรงแรม)","owner":"โด่ง + ผู้รับเหมา","pkg":"A","dur":14,"pred":"-","fix":"2026-11-20","pct":100.0,"crit":true,"detail":"","note":"","refPred":"–","budget":0},{"id":"A5","name":"ตรวจสภาพถังน้ำมันใต้ดินเดิม (ทดสอบรั่ว/อายุ/ความหนา) และดินปนเปื้อน (Phase I/II)","owner":"สมนึก","pkg":"A","dur":21,"pred":"-","fix":"2026-12-09","pct":0,"crit":false,"detail":"","note":"","refPred":"–","budget":1480000},{"id":"B1","name":"ทางเชื่อม ทล.2 (แขวงทางหลวง)","owner":"นิพนธ์","pkg":"B","dur":60,"pred":"-","fix":"2026-11-20","pct":0,"crit":false,"detail":"ยื่นคำร้องเอกสาร ที่หมวดทางหลวง","note":"","refPred":"L1, A9","budget":13000.0},{"id":"B2","name":"ใบอนุญาตก่อสร้าง (รวมดัดแปลง/ต่อเติมอาคารเดิม)","owner":"คุณโด่ง","pkg":"B","dur":45,"pred":"-","fix":"2026-11-20","pct":0,"crit":true,"detail":"ต้องเขียนแบบก่อสร้างใหม่","note":"","refPred":"C1, C2, A7","budget":0},{"id":"B3","name":"ใบอนุญาตประกอบกิจการน้ำมัน มาตรา 11 / ธพ.น. 2","owner":"ติ๊ก","pkg":"B","dur":50,"pred":"C3","fix":"","pct":0,"crit":false,"detail":"ปรับแผนใหม่ให้ตามแบบท่อ/ถัง (C3) ขั้นตอนจริงให้ยืนยันกับ ธพ. จังหวัด","note":"","refPred":"C3","budget":0},{"id":"B4","name":"ขอไฟฟ้า (ยื่นขอ + รอสำรวจ/ติดตั้งมิเตอร์)","owner":"คุณหลีด การไฟฟ้า","pkg":"B","dur":60,"pred":"-","fix":"2026-11-08","pct":0,"crit":false,"detail":"","note":"","refPred":"L1, A9","budget":210000.0},{"id":"B5","name":"ขอประปา","owner":"หมวย","pkg":"B","dur":45,"pred":"-","fix":"2026-11-20","pct":0,"crit":false,"detail":"ยื่นคำร้อง เทศบาล","note":"","refPred":"L1, A9","budget":0},{"id":"B6","name":"ใบอนุญาตประกอบกิจการโรงแรม","owner":"ติ๊ก","pkg":"B","dur":40,"pred":"-","fix":"2027-01-04","pct":0,"crit":false,"detail":"","note":"","refPred":"I1~25","budget":0},{"id":"B7","name":"ยืนยันประเภทใบอนุญาต (สถานีบริการ/ขายส่ง/คลัง) และขั้นตอนกับหน่วยงานเป็นลายลักษณ์อักษร","owner":"ติ๊ก","pkg":"B","dur":14,"pred":"-","fix":"2026-12-10","pct":0,"crit":false,"detail":"สถานที่กักเก็บน้ำมัน ขนาด 80,000 ลิตร","note":"","refPred":"–","budget":0},{"id":"B8","name":"ขออนุญาต ก่อสร้างป้าย HWS 21 เมตร มีโครงป้ายเดิม","owner":"หมวย","pkg":"B","dur":45,"pred":"-","fix":"2026-12-05","pct":0,"crit":false,"detail":"เขียนแบบเพื่อขอนุญาตก่อสร้าง อ.1","note":"","refPred":"","budget":0},{"id":"C1","name":"แบบสถาปัตยกรรม (ปั๊ม/ร้านค้า/สำนักงาน)","owner":"สถาปนิก","pkg":"C","dur":28,"pred":"A3, L1","fix":"","pct":20.0,"crit":true,"detail":"","note":"","refPred":"L1, A7","budget":0},{"id":"C2","name":"แบบโครงสร้าง (ปั๊ม/ร้านค้า/สำนักงาน)","owner":"วิศวกรโยธา","pkg":"C","dur":28,"pred":"A4-1, L1","fix":"","pct":20.0,"crit":true,"detail":"","note":"","refPred":"A6, L1","budget":0},{"id":"C3","name":"แบบระบบท่อและถัง","owner":"ที่ปรึกษาสถานีบริการ (จ้างภายนอก)","pkg":"C","dur":28,"pred":"L1, A5","fix":"","pct":70.0,"crit":false,"detail":"","note":"","refPred":"L1, A8","budget":70000.0},{"id":"C4","name":"แบบไฟฟ้า","owner":"คุณหลีด การไฟฟ้า","pkg":"C","dur":21,"pred":"-","fix":"2026-12-08","pct":40.0,"crit":true,"detail":"","note":"ปักเสา รอย้ายหม้อแปลง (รอหม้อแปลงมาส่ง)","refPred":"C1~7","budget":0},{"id":"C5","name":"ประมาณราคา (BOQ) และ TOR ผู้รับเหมางานปั๊ม/Hub/อาคาร","owner":"คุณโด่ง","pkg":"C","dur":14,"pred":"C1, C2, C3","fix":"","pct":10.0,"crit":false,"detail":"","note":"หลายงานเดิมเขียนว่า \"รอใบเสนอราคา\" แต่ไม่มีงานสรุปแบบ/ขอราคา","refPred":"C1, C2, C3","budget":0},{"id":"C6","name":"ออกแบบตกแต่งภายใน (ID) โรงแรม 50 ห้อง + ห้องต้นแบบ","owner":"สถาปนิก","pkg":"C","dur":35,"pred":"C1SS+7","fix":"","pct":10.0,"crit":false,"detail":"","note":"","refPred":"C1~7","budget":0},{"id":"C7","name":"ประมาณราคา (BOQ) และ TOR ผู้รับเหมาโรงแรม","owner":"คุณโด่ง","pkg":"C","dur":14,"pred":"C2SS+7","fix":"","pct":10.0,"crit":false,"detail":"","note":"","refPred":"C8, C9, C11","budget":0},{"id":"D1","name":"งาน Clearing พื้นที่","owner":"คุณโด่ง / อีสานชื่นชม","pkg":"D","dur":20,"pred":"-","fix":"2026-10-30","pct":100.0,"crit":false,"detail":"","note":"เคลียร์พื้นที่บริเวณโดยรอบ ด้านหน้าปั๊มและโรงแรม","refPred":"-","budget":0},{"id":"D2","name":"ถมและปรับระดับ","owner":"(เสนอ) ผู้รับเหมาหลัก","pkg":"D","dur":14,"pred":"-","fix":"2026-10-31","pct":100.0,"crit":false,"detail":"","note":"","refPred":"D6, D7","budget":0},{"id":"D3","name":"ระบบระบายน้ำ","owner":"(เสนอ) ผู้รับเหมาหลัก","pkg":"D","dur":14,"pred":"-","fix":"2026-11-01","pct":100.0,"crit":false,"detail":"","note":"","refPred":"D1","budget":0},{"id":"D4","name":"รั้ว","owner":"(เสนอ) ผู้รับเหมาหลัก","pkg":"D","dur":14,"pred":"-","fix":"2027-01-04","pct":0,"crit":false,"detail":"","note":"","refPred":"D1","budget":0},{"id":"D5","name":"ถนนภายใน","owner":"(เสนอ) ผู้รับเหมาหลัก","pkg":"D","dur":21,"pred":"-","fix":"2026-11-03","pct":100.0,"crit":false,"detail":"","note":"","refPred":"E6","budget":0},{"id":"D6","name":"ทางเข้า-ออก","owner":"(เสนอ) ผู้รับเหมาหลัก","pkg":"D","dur":21,"pred":"-","fix":"2026-11-04","pct":100.0,"crit":false,"detail":"","note":"","refPred":"B1, D1, B2","budget":0},{"id":"D7","name":"รื้อถอนโครงสร้างเดิมที่ไม่ใช้ (หลังคา/เกาะ/ป้ายเก่า/อาคารบางส่วน)","owner":"(เสนอ) ผู้รับเหมารื้อถอน","pkg":"D","dur":21,"pred":"-","fix":"2026-11-05","pct":100.0,"crit":false,"detail":"","note":"","refPred":"B8, L9","budget":0},{"id":"E1","name":"วางถังใหม่ 4 ใบ 80,000 ล. (91/95/D1/D2 ใบละ 20,000) สำหรับ Hub ขายส่ง","owner":"นิพนธ์","pkg":"E","dur":21,"pred":"-","fix":"2026-12-30","pct":0,"crit":true,"detail":"รอสรุปแบบเพื่อเสนอราคา","note":"ข้อมูลล่าสุดจากผู้ใช้/แผนคุณนิพนธ์ ถังเดิมไม่ต้องวางใหม่ [ตรงกับแผนคุณนิพนธ์ 3.1–3.2]","refPred":"D1, B2, E8, L2","budget":0},{"id":"E2","name":"วางท่อ (รอสรุปแบบเพื่อเสนอราคา)","owner":"นิพนธ์","pkg":"E","dur":21,"pred":"E1SS+7","fix":"","pct":0,"crit":true,"detail":"รอสรุปแบบเพื่อเสนอราคา","note":"","refPred":"E1~7","budget":0},{"id":"E3","name":"ปั๊มส่งน้ำมัน (รอใบเสนอราคาจากผู้รับเหมา)","owner":"นิพนธ์","pkg":"E","dur":14,"pred":"-","fix":"2027-01-04","pct":100.0,"crit":true,"detail":"https://drive.google.com/file/d/1blG3oVY4Tg31-9Tbe7yw5-_I-LgLfLes/view?usp=sharing\nชุดปั๊มกรอกน้ำมันรถมิเตอร์ https://drive.google.com/file/d/1Gv_kL5fOf_e8x2vlGpeG3OolmkQWmydg/view?usp=sharing","note":"TMJ เสนอราคา · ชุดปั๊มกรอกน้ำมันรถมิเตอร์: NTJ 195000 บาท","refPred":"E1","budget":0},{"id":"E4","name":"จุดรับน้ำมัน (รอสรุปแบบเพื่อเสนอราคา)","owner":"นิพนธ์","pkg":"E","dur":14,"pred":"E1SS+10","fix":"","pct":0,"crit":false,"detail":"รอสรุปแบบเพื่อเสนอราคา","note":"","refPred":"E1~10","budget":0},{"id":"E5","name":"กันกัดกร่อนและกันรั่ว","owner":"(เสนอ) ช่างเทคนิค (จ้างภายนอก) กำกับโดยคุณนิพนธ์","pkg":"E","dur":7,"pred":"E2","fix":"","pct":0,"crit":true,"detail":"","note":"","refPred":"E2","budget":0},{"id":"E6","name":"ทดสอบแรงดันและรั่ว (รวมถังเดิมและถังใหม่)","owner":"(เสนอ) นิพนธ์ + ผู้ตรวจรับอิสระ","pkg":"E","dur":7,"pred":"E2, E3, E4, E5","fix":"","pct":0,"crit":true,"detail":"https://drive.google.com/file/d/1VBjb29Ep7Yg7szu9BmQljsKzNLUGyK8l/view?usp=sharing","note":"เสนอราคาทดสอบแรงดันถัง 48,150 บาท ราคาเฉพาะถังเดิม 60,000 ลิตร","refPred":"E2, E3, E4, E5","budget":0},{"id":"E7","name":"บ่อดักน้ำมันและระบบบำบัดน้ำเสีย (ปั๊ม+โรงแรม)","owner":"(เสนอ) ผู้รับเหมาหลัก","pkg":"E","dur":21,"pred":"D3","fix":"","pct":0,"crit":false,"detail":"รอสรุปแบบเพื่อเสนอราคา","note":"จำเป็นต่อการอนุญาตและตรวจรับ ไม่มีในรายการเดิม","refPred":"D2","budget":0},{"id":"E8","name":"สั่งผลิตถังใหม่ 4 ใบ (91/95/D1/D2 ใบละ 20,000 ล.) /ท่อ/อุปกรณ์ (ของที่รอนาน)","owner":"(เสนอ) นิพนธ์ / จัดซื้อ","pkg":"E","dur":35,"pred":"D4","fix":"","pct":0,"crit":false,"detail":"รอสรุปแบบเพื่อเสนอราคา","note":"ถังผลิตนาน ต้องสั่งก่อนเริ่มขุด ไม่เช่นนั้นเป็นคอขวด [ตรงกับแผนคุณนิพนธ์ 2.7]","refPred":"C3, L13","budget":0},{"id":"F1","name":"เกาะจ่ายน้ำมัน","owner":"(เสนอ) ผู้รับเหมาหลัก","pkg":"F","dur":14,"pred":"E2","fix":"","pct":0,"crit":false,"detail":"รอเสนอราคา","note":"","refPred":"E2","budget":0},{"id":"F2","name":"ตู้จ่ายและหัวจ่าย (ติดตั้ง) (รอใบเสนอราคาอุปกรณ์)","owner":"(เสนอ) นิพนธ์","pkg":"F","dur":7,"pred":"-","fix":"2027-01-04","pct":0,"crit":true,"detail":"","note":"[ตรงกับแผนคุณนิพนธ์ 3.6]","refPred":"F1, F4, F6","budget":0},{"id":"F3","name":"หลังคา (รอสรุปแบบและใบเสนอราคา)","owner":"(เสนอ) ผู้รับเหมาหลัก","pkg":"F","dur":28,"pred":"E1","fix":"","pct":0,"crit":false,"detail":"รอสรุปแบบเพื่อเสนอราคา","note":"","refPred":"E1","budget":0},{"id":"F4","name":"ลานคอนกรีต","owner":"(เสนอ) ผู้รับเหมาหลัก","pkg":"F","dur":21,"pred":"E6","fix":"","pct":0,"crit":true,"detail":"","note":"[ตรงกับแผนคุณนิพนธ์ 3.3]","refPred":"E6","budget":0},{"id":"F5","name":"ป้ายราคา (รอสรุปแบบและใบเสนอราคา)","owner":"(เสนอ) การตลาด","pkg":"F","dur":14,"pred":"E7","fix":"","pct":0,"crit":false,"detail":"รอสรุปแบบและใบเสนอราคา","note":"","refPred":"F3, B10","budget":0},{"id":"G1","name":"ลานเทรลเลอร์","owner":"(เสนอ) ผู้รับเหมาหลัก","pkg":"G","dur":28,"pred":"D3, B2","fix":"","pct":0,"crit":false,"detail":"","note":"","refPred":"D2, B2","budget":0},{"id":"G2","name":"จุดโหลดน้ำมัน (รอสรุปแบบ)","owner":"นิพนธ์","pkg":"G","dur":28,"pred":"G1SS+14, C3","fix":"","pct":0,"crit":false,"detail":"รอสรุปแบบเพื่อเสนอราคา","note":"","refPred":"G1~14, C3","budget":0},{"id":"G3","name":"จัดซื้อเทรลเลอร์และรถมิเตอร์","owner":"คุณต้น","pkg":"G","dur":60,"pred":"G2SS+14, C4","fix":"","pct":0,"crit":false,"detail":"","note":"ปรับแผน: สั่งซื้อต้นปี (ประมาณการ lead time 60 วัน) อยู่ในก้อนเงินซื้อรถ+ทุนหมุนเวียน 15 ล้านบาท","refPred":"L6, L13","budget":0},{"id":"G4","name":"สอบเทียบมิเตอร์ (มิเตอร์รถ)","owner":"(เสนอ) ช่างเทคนิค (จ้างภายนอก) กำกับโดยคุณนิพนธ์","pkg":"G","dur":10,"pred":"G3SS+14, C5","fix":"","pct":0,"crit":false,"detail":"","note":"ซ้ำกับ K2 (สอบเทียบมิเตอร์) ให้ระบุให้ชัดว่า G4=มิเตอร์รถ, K2=ตู้จ่าย","refPred":"G3","budget":0},{"id":"G5","name":"ขอทะเบียนรถ","owner":"(เสนอ) คุณต้น / ธุรการ","pkg":"G","dur":14,"pred":"G4SS+14, C6","fix":"","pct":0,"crit":false,"detail":"","note":"","refPred":"G3","budget":0},{"id":"G6","name":"ใบอนุญาตขนส่งวัตถุอันตราย/ผู้ประกอบการขนส่ง (ขนส่งทางบก)","owner":"(เสนอ) ฝ่ายกฎหมาย / คุณต้น","pkg":"G","dur":30,"pred":"G5SS+14, C7","fix":"","pct":0,"crit":false,"detail":"รอขอใบอนุญาตประกอบการขนส่ง","note":"รถขนส่งน้ำมันต้องมีใบอนุญาตก่อนวิ่งเชิงพาณิชย์ (ให้ตรวจเงื่อนไขจริง)","refPred":"G3","budget":0},{"id":"H1","name":"สำนักงาน","owner":"(เสนอ) ผู้รับเหมาหลัก","pkg":"H","dur":35,"pred":"-","fix":"2026-12-17","pct":0,"crit":false,"detail":"","note":"[ตรงกับแผนคุณนิพนธ์ 3.4]","refPred":"D6, B2, L10","budget":0},{"id":"H2","name":"ร้านค้า","owner":"(เสนอ) ผู้รับเหมาหลัก","pkg":"H","dur":42,"pred":"-","fix":"2026-12-24","pct":0,"crit":true,"detail":"","note":"","refPred":"D6, B2, L10","budget":0},{"id":"H3","name":"ห้องน้ำสาธารณะ","owner":"(เสนอ) ผู้รับเหมาหลัก","pkg":"H","dur":35,"pred":"-","fix":"2026-12-17","pct":0,"crit":false,"detail":"","note":"","refPred":"D6, B2, L10","budget":0},{"id":"H4","name":"โรงจอดรถ","owner":"(เสนอ) ผู้รับเหมาหลัก","pkg":"H","dur":28,"pred":"-","fix":"2026-12-17","pct":0,"crit":false,"detail":"","note":"","refPred":"D2, B2, L10","budget":0},{"id":"H5","name":"ห้องพักพนักงานขับรถ","owner":"(เสนอ) ผู้รับเหมาหลัก","pkg":"H","dur":42,"pred":"-","fix":"2026-11-07","pct":0,"crit":true,"detail":"","note":"","refPred":"D6, B2, L10","budget":0},{"id":"H6","name":"งานตกแต่ง","owner":"(เสนอ) ผู้รับเหมาหลัก / มัณฑนากร","pkg":"H","dur":28,"pred":"-","fix":"2027-01-20","pct":0,"crit":true,"detail":"","note":"","refPred":"H1, H2, H3, H5","budget":0},{"id":"H7","name":"ติดต่อร้านค้า เช่น 7-11, CJ mall","owner":"(เสนอ) ฝ่ายพัฒนาธุรกิจ / คุณฟาร์ม","pkg":"H","dur":60,"pred":"-","fix":"2026-11-09","pct":0,"crit":false,"detail":"","note":"ควรเริ่มเร็ว เพราะข้อกำหนดผู้เช่ากระทบแบบ C1","refPred":"–","budget":0},{"id":"H8","name":"ทำสัญญาเช่า/TOR ผู้เช่าพื้นที่ร้านค้า และส่งมอบพื้นที่","owner":"(เสนอ) ฝ่ายกฎหมาย / ฝ่ายพัฒนาธุรกิจ","pkg":"H","dur":45,"pred":"H7","fix":"","pct":0,"crit":false,"detail":"","note":"","refPred":"H7","budget":0},{"id":"I1","name":"งานปรับปรุงห้องพัก เฟส 1 (22 ห้อง) งบโรงแรมรวม 10 ล้านบาท","owner":"คุณโด่ง KCH","pkg":"I","dur":40,"pred":"C4","fix":"","pct":0,"crit":false,"detail":"","note":"ปรับแผนใหม่: โรงแรมเปิดทีหลัง ทำ 22 ห้อง (ไม่ครบ 50) งบโรงแรม 10 ล้านบาท ดูความคุ้มทุนในแผนการเงิน","refPred":"I2, B11","budget":0},{"id":"I2","name":"ห้องต้นแบบ (mock-up) 2 ห้อง เพื่ออนุมัติมาตรฐานก่อนทำทั้งหมด","owner":"(เสนอ) คุณโด่ง KCH","pkg":"I","dur":14,"pred":"C5","fix":"","pct":0,"crit":false,"detail":"","note":"","refPred":"L11","budget":0},{"id":"I3","name":"จัดซื้อ FF&E (เตียง/ทีวี/แอร์/ผ้า/อุปกรณ์ห้อง)","owner":"(เสนอ) จัดซื้อ / คุณโด่ง KCH","pkg":"I","dur":60,"pred":"C6","fix":"","pct":0,"crit":false,"detail":"","note":"","refPred":"C9","budget":0},{"id":"I4","name":"ระบบ PMS/Wi-Fi/ระบบจองออนไลน์ (OTA)","owner":"(เสนอ) คุณโด่ง KCH / IT / ช่างเทคนิค (จ้างภายนอก)","pkg":"I","dur":30,"pred":"I1SS+30","fix":"","pct":0,"crit":false,"detail":"","note":"","refPred":"I1~30","budget":0},{"id":"I5","name":"เปิดโรงแรมเฟส 2 (Milestone – วันที่เร็วที่สุดที่แผนทำได้ ยังไม่ใช่เป้าหมาย)","owner":"(เสนอ) คุณโด่ง KCH","pkg":"I","dur":1,"pred":"I1, I3, I4, B6, K12, K13","fix":"","pct":0,"crit":false,"detail":"","note":"","refPred":"I1, I3, I4, B9, K12, K13","budget":0},{"id":"J1","name":"ไฟ 3 เฟส","owner":"นิพนธ์ / คุณหลีด การไฟฟ้า","pkg":"J","dur":28,"pred":"B4, B2, C4","fix":"","pct":0,"crit":false,"detail":"","note":"[ตรงกับแผนคุณนิพนธ์ 3.5]","refPred":"B5, B2, C4","budget":0},{"id":"J2","name":"ระบบ POS","owner":"(เสนอ) IT / ช่างเทคนิค (จ้างภายนอก) / ฝ่ายบัญชี","pkg":"J","dur":10,"pred":"H2","fix":"","pct":0,"crit":false,"detail":"รอสรุปความชัดเจน","note":"","refPred":"H2","budget":0},{"id":"J3","name":"กล้องวงจรปิด","owner":"(เสนอ) IT / ช่างเทคนิค (จ้างภายนอก)","pkg":"J","dur":10,"pred":"H1, H2","fix":"","pct":0,"crit":false,"detail":"","note":"","refPred":"H1, H2","budget":0},{"id":"J4","name":"ระบบดับเพลิง","owner":"(เสนอ) ช่างเทคนิค MEP (จ้างภายนอก)","pkg":"J","dur":21,"pred":"H2, H3","fix":"","pct":0,"crit":false,"detail":"","note":"","refPred":"J1, B7","budget":0},{"id":"J5","name":"สายดินและป้องกันฟ้าผ่า","owner":"(เสนอ) ช่างเทคนิคไฟฟ้า (จ้างภายนอก)","pkg":"J","dur":14,"pred":"J1","fix":"","pct":0,"crit":false,"detail":"","note":"","refPred":"J1","budget":0},{"id":"J6","name":"ไฟฉุกเฉิน","owner":"(เสนอ) ช่างเทคนิค MEP (จ้างภายนอก)","pkg":"J","dur":7,"pred":"H2","fix":"","pct":0,"crit":false,"detail":"","note":"","refPred":"H2","budget":0},{"id":"J7","name":"ระบบไฟสำรอง/เครื่องกำเนิดไฟฟ้า (ปั๊ม+โรงแรม)","owner":"(เสนอ) ช่างเทคนิคไฟฟ้า (จ้างภายนอก)","pkg":"J","dur":14,"pred":"J1","fix":"","pct":0,"crit":false,"detail":"","note":"ปั๊มและโรงแรมหยุดขายเมื่อไฟดับไม่ได้ (ยืนยันขอบเขตกับผู้บริหาร)","refPred":"J1","budget":0},{"id":"K1","name":"Commissioning ระบบ","owner":"(เสนอ) PM (คุณนิพนธ์) + วิศวกรทุกสาขา","pkg":"K","dur":7,"pred":"F1","fix":"","pct":0,"crit":true,"detail":"","note":"","refPred":"E6, F2, J2, J3, J4, J5, J6, J7, J8, H6","budget":0},{"id":"K2","name":"สอบเทียบมิเตอร์ (ตู้จ่าย / ชั่งตวงวัด)","owner":"(เสนอ) ช่างเทคนิค (จ้างภายนอก) กำกับโดยคุณนิพนธ์","pkg":"K","dur":5,"pred":"F2","fix":"","pct":0,"crit":false,"detail":"","note":"","refPred":"F2","budget":0},{"id":"K4","name":"ประกันภัย (ทรัพย์สิน/ความรับผิด ก่อนเปิด)","owner":"(เสนอ) ฝ่ายบัญชี / ส้มโอ","pkg":"K","dur":14,"pred":"-","fix":"2027-04-01","pct":0,"crit":false,"detail":"","note":"","refPred":"–","budget":0},{"id":"K5","name":"อบรมพนักงาน","owner":"(เสนอ) HR + ผู้จัดการสถานี","pkg":"K","dur":14,"pred":"K7","fix":"","pct":0,"crit":false,"detail":"","note":"[ตรงกับแผนคุณนิพนธ์ 4.1]","refPred":"K7","budget":0},{"id":"K6","name":"ส่งมอบเอกสาร (as-built, คู่มือ, ใบรับรอง)","owner":"(เสนอ) PM (คุณนิพนธ์)","pkg":"K","dur":5,"pred":"K8","fix":"","pct":0,"crit":false,"detail":"","note":"","refPred":"K3, C6","budget":0},{"id":"K7","name":"สรรหาพนักงาน (ปั๊ม/Hub)","owner":"(เสนอ) HR","pkg":"K","dur":30,"pred":"-","fix":"2027-03-01","pct":0,"crit":false,"detail":"","note":"[ตรงกับแผนคุณนิพนธ์ 4.1]","refPred":"–","budget":0},{"id":"K8","name":"ตรวจรับจากหน่วยงานรัฐก่อนเปิด (ธพ./ดับเพลิง/ท้องถิ่น)","owner":"(เสนอ) คุณต้น / PM (คุณนิพนธ์)","pkg":"K","dur":5,"pred":"-","fix":"2027-02-26","pct":0,"crit":true,"detail":"","note":"เป็นเงื่อนไขให้เปิดขายได้ตามกฎหมาย [ตรงกับแผนคุณนิพนธ์ 4.2]","refPred":"K1, B3, B7","budget":0},{"id":"K9","name":"Soft opening","owner":"(เสนอ) ผู้จัดการสถานี / KCH","pkg":"K","dur":2,"pred":"-","fix":"2027-02-27","pct":0,"crit":true,"detail":"","note":"[ตรงกับแผนคุณนิพนธ์ 4.4 / M3]","refPred":"K14, K3, K5","budget":0},{"id":"K10","name":"GO-LIVE เปิดให้บริการ ปั๊ม+Hub+ร้านค้า (Milestone)","owner":"(เสนอ) ผู้บริหารโครงการ","pkg":"K","dur":1,"pred":"-","fix":"2027-02-28","pct":0,"crit":true,"detail":"","note":"","refPred":"K9, K6, K11","budget":0},{"id":"K11","name":"การตลาดก่อนเปิด (ป้าย แคมเปญ OTA ประกาศเปิด)","owner":"(เสนอ) การตลาด KC (คุณเบสท์)","pkg":"K","dur":45,"pred":"-","fix":"2027-03-01","pct":0,"crit":false,"detail":"","note":"","refPred":"–","budget":0},{"id":"K14","name":"รับน้ำมันเข้าถังครั้งแรก ทดสอบจ่ายและรับรองปริมาณ","owner":"(เสนอ) คุณนิพนธ์ / ปฏิบัติการ","pkg":"K","dur":3,"pred":"-","fix":"2027-03-02","pct":0,"crit":true,"detail":"","note":"[ตรงกับแผนคุณนิพนธ์ 4.3]","refPred":"K8, G9","budget":0},{"id":"K12","name":"สรรหาและอบรมพนักงานโรงแรม","owner":"(เสนอ) HR / คุณโด่ง KCH","pkg":"K","dur":30,"pred":"I1SS+25","fix":"","pct":0,"crit":false,"detail":"","note":"","refPred":"I1~25","budget":0},{"id":"K13","name":"การตลาดและ OTA ก่อนเปิดโรงแรม","owner":"(เสนอ) การตลาด KC (คุณเบสท์)","pkg":"K","dur":30,"pred":"I1SS+30","fix":"","pct":0,"crit":false,"detail":"","note":"","refPred":"I1~30","budget":0},{"id":"L1","name":"แผนหลักและหลักฐาน (Master plan / ผังไซต์)","owner":"(เสนอ) คุณฟาร์ม","pkg":"L","dur":14,"pred":"-","fix":"2026-11-27","pct":40.0,"crit":true,"detail":"","note":"","refPred":"–","budget":0},{"id":"L6","name":"อนุมัติงบประมาณรวมและแหล่งเงินทุน","owner":"(เสนอ) ฟาร์ม / ฝ่ายบัญชี","pkg":"L","dur":21,"pred":"-","fix":"2026-11-09","pct":100.0,"crit":false,"detail":"","note":"งบที่ผู้ใช้แจ้ง: ปั๊ม 5 ล้านบาท, โรงแรม 10 ล้านบาท, ซื้อรถ+เงินทุนหมุนเวียน 15 ล้านบาท (รวม 30 ล้านบาท) ทุนตัวเอง 10 ล้านบาท + กำไรเดิมเดือนละ 5 แสนบาท ที่เหลือกู้ (ดูแผนการเงิน)","refPred":"–","budget":0}],"log":[{"week":"2026-11-30","task":"D1","goal":"ส่งมอบงาน","planned":100.0,"actual":100.0,"output":"เสร็จเรียบร้อย","blocker":"","decision":"","next":"","due":"2026-12-06","link":"https://drive.google.com/drive/folders/1__eTmhlSZiq2jBTC4EoNJCqid6tu_02y?usp=drive_link"},{"week":"2026-11-30","task":"D2","goal":"ส่งมอบงาน","planned":100.0,"actual":100.0,"output":"เสร็จเรียบร้อย","blocker":"","decision":"","next":"","due":"2026-12-06","link":"https://drive.google.com/drive/folders/1__eTmhlSZiq2jBTC4EoNJCqid6tu_02y?usp=drive_link"},{"week":"2026-11-30","task":"D3","goal":"ส่งมอบงาน","planned":100.0,"actual":100.0,"output":"เสร็จเรียบร้อย","blocker":"","decision":"","next":"","due":"2026-12-06","link":"https://drive.google.com/drive/folders/1__eTmhlSZiq2jBTC4EoNJCqid6tu_02y?usp=drive_link"},{"week":"2026-11-30","task":"D6","goal":"ส่งมอบงาน","planned":100.0,"actual":100.0,"output":"เสร็จเรียบร้อย","blocker":"","decision":"","next":"","due":"","link":"https://drive.google.com/drive/folders/1__eTmhlSZiq2jBTC4EoNJCqid6tu_02y?usp=drive_link"},{"week":"2026-11-30","task":"C3","goal":"ตรวจสอบแบบ","planned":20.0,"actual":10.0,"output":"รอสำรวจถังฝังดินใบเดิม","blocker":"","decision":"","next":"","due":"","link":""},{"week":"2026-11-30","task":"B8","goal":"ติดต่อคุณพีร์ อีสานชื่นชม เขียนแบบ / หรือ อบต.","planned":10.0,"actual":0.0,"output":"รอคัดเลือกผู้เขียนแบบ","blocker":"","decision":"รอคัดเลือกผู้เขียนแบบ","next":"","due":"2026-12-23","link":""},{"week":"2026-11-30","task":"A1","goal":"ส่งมอบเรียบร้อย ทำสัญญาแล้ว","planned":100.0,"actual":100.0,"output":"ตรวจสอบเรียบร้อย","blocker":"","decision":"","next":"","due":"2026-10-28","link":"https://drive.google.com/file/d/1DknBnw9Pgs8N4gXb--wsOi5o989PS6CO/view?usp=sharing"},{"week":"2026-11-30","task":"A2","goal":"ทำสัญญาเช่าเรียบร้อย","planned":100.0,"actual":100.0,"output":"รับรองเอกสารสัญญาเช่าพื้นที่","blocker":"","decision":"","next":"","due":"2026-11-18","link":"https://drive.google.com/file/d/1DknBnw9Pgs8N4gXb--wsOi5o989PS6CO/view?usp=sharing"},{"week":"2026-11-30","task":"A3","goal":"ตรวจสอบเรียบร้อย","planned":100.0,"actual":100.0,"output":"ส่งมอบเอกสาร","blocker":"","decision":"","next":"","due":"2026-11-18","link":"https://drive.google.com/file/d/1DknBnw9Pgs8N4gXb--wsOi5o989PS6CO/view?usp=sharing"},{"week":"2026-11-30","task":"B1","goal":"ได้รับใบอนุญาต","planned":70.0,"actual":70.0,"output":"เตรียมเอกสารเพื่อยื่นขออนุญาต","blocker":"","decision":"","next":"","due":"2026-12-08","link":"https://drive.google.com/file/d/1yeQPbPjIjXe4MU0YTIMOphrLrxO6muYk/view?usp=drive_link"},{"week":"2026-11-30","task":"B4","goal":"ระบบไฟฟ้าแรงต่ำพร้อมใช้งานและขยายเขตแรงต่ำเข้าอาคาร","planned":70.0,"actual":70.0,"output":"ติดตั้งหม้อแปลงเรียบร้อย","blocker":"","decision":"","next":"ขยายแนวเขตแรงต่ำ","due":"2026-12-11","link":"https://drive.google.com/file/d/17PEpoY_tJJtthduSqa3hNxVH5jqp2kO7/view?usp=drive_link"},{"week":"2026-12-07","task":"A4-2","goal":"ประเมินสภาพโครงสร้างและประมาณการค่าใช้จ่ายในกรปรับปรุง","planned":100.0,"actual":100.0,"output":"ตรวจครบแล้ว","blocker":"","decision":"","next":"ออกแบบเสนอราคา","due":"2026-12-06","link":"https://drive.google.com/file/d/1pOwW3KeYO3s6qrsxvQo26BFR2imFJZPt/view?usp=drive_link"},{"week":"2026-12-07","task":"A4-1","goal":"สำรวจอาคารเช่า ผนังกระจก บริเวณผนังมีการทรุดตัวและฝ้าพัง","planned":100.0,"actual":100.0,"output":"สำรวจเสร็จแล้ว","blocker":"","decision":"","next":"รอออกแบบเพื่อเสนอราคา","due":"2026-12-06","link":"https://drive.google.com/file/d/1pOwW3KeYO3s6qrsxvQo26BFR2imFJZPt/view?usp=drive_link"},{"week":"2026-12-07","task":"B5","goal":"ได้รับราคาจากผู้รับเหมา (งานเจาะบาดาล)","planned":50.0,"actual":70.0,"output":"คัดเลือกผู้รับเหมา","blocker":"","decision":"","next":"เข้าพื้นที่สำรวจจุดเจาะ","due":"2026-12-11","link":"https://drive.google.com/file/d/16EBfiqSR2SPvE3i1VmP1H4425Vh5C4cP/view?usp=sharing"},{"week":"2026-12-07","task":"B8","goal":"ติดต่อคุณพีร์ อีสานชื่นชม เขียนแบบ / หรือ อบต.","planned":10.0,"actual":0.0,"output":"ประสานงาน ผรม. ออกแบบและขอนุญาต","blocker":"","decision":"","next":"","due":"2026-12-22","link":"https://drive.google.com/drive/folders/1__eTmhlSZiq2jBTC4EoNJCqid6tu_02y?usp=sharing"},{"week":"2026-12-07","task":"F3","goal":"รอคุณพี ส่งแบบผังบริเวณทั้งหมด","planned":70.0,"actual":50.0,"output":"ผรม เข้าหน้างานเพื่อปรับปรุง","blocker":"","decision":"","next":"","due":"2026-12-22","link":"https://drive.google.com/drive/folders/1__eTmhlSZiq2jBTC4EoNJCqid6tu_02y?usp=sharing"}],"two":[{"task":"A4-1","name":"สำรวจสภาพโครงสร้างอาคารเดิม (โครงปั๊มเก่า/อาคารให้เช่า) ตรวจกำลังคอนกรีต เหล็กเสริม รอยร้าว การทรุดตัว","owner":"โด่ง + ผู้รับเหมา","status":"รอการสำรวจโครงสร้างอาคาร","prev":"","goal":"สำรวจอาคารเช่า ผนังกระจก บริเวณผนังมีการทรุดตัวและฝ้าพัง"},{"task":"A4-2","name":"สำรวจสภาพโครงสร้างอาคารเดิม (โรงแรม)","owner":"โด่ง + ผู้รับเหมา","status":"รอการสำรวจโครงสร้างอาคาร","prev":"สำรวจอาคารหลักเสร็จก่อน","goal":"ประเมินสภาพโครงสร้างและประมาณการค่าใช้จ่ายในกรปรับปรุง"},{"task":"A5","name":"ตรวจสภาพถังน้ำมันใต้ดินเดิม (ทดสอบรั่ว/อายุ/ความหนา) และดินปนเปื้อน (Phase I/II)","owner":"สมนึก","status":"รอเข้าดำเนินการ ประเมินสภาพถังเก็บน้ำมัน","prev":"รอ พลจ คุณประพน สำรวจถังเก็บใต้ดินชุดเดิมและเขียนแบบ","goal":"ทดสอบแรงดันเพื่อขออนุญาตสถานีบริการ มาตรา 11"},{"task":"B1","name":"ทางเชื่อม ทล.2 (แขวงทางหลวง)","owner":"นิพนธ์","status":"ยื่ื่นขออนุญาต","prev":"ทำหนังสือมอบอำนาจเพิ่ม แนบสำเนาบัตรเพิ่ม รอจ่ายค่าเขียนแบบ และไปเซ็นรับแบบ รอเอกสาร บัตร ปชช เฮียเม้ง","goal":"ได้รับใบอนุญาต"},{"task":"B4","name":"ขอไฟฟ้า (ยื่นขอ + รอสำรวจ/ติดตั้งมิเตอร์)","owner":"คุณหลีด การไฟฟ้า","status":"รอคิวการไฟฟ้าโนนแดงเข้าขยายแนวเขต","prev":"ชำระค่าธรรเนียมการขอขยายแนวเขต","goal":"ระบบไฟฟ้าแรงต่ำพร้อมใช้งานและขยายเขตแรงต่ำเข้าอาคาร"},{"task":"B5","name":"ขอประปา/ น้ำบาดาล/ ถังสำรองน้ำ","owner":"หมวย","status":"รอเข้าติดตั้งมิเตอร์ ยืนยันจุดติดตั้ง","prev":"รอเอกสารเฮียเม้ง / ช่างบุญมี เสนอราคา เจาะบาดาล","goal":"ได้รับราคาจากผู้รับเหมา (งานเจาะบาดาล)"},{"task":"B8","name":"ขออนุญาต ก่อสร้างป้าย HWS 21 เมตร มีโครงป้ายเดิม","owner":"หมวย","status":"อีสานชื่นชมกำลังเขียนแบบเพื่อขออนุญาต","prev":"งานเขียนแบบประกอบการขออนุญาต","goal":"ส่งมอบแบบภายใน 22/12/2569"},{"task":"C1","name":"แบบสถาปัตยกรรม (ปั๊ม/ร้านค้า/สำนักงาน)","owner":"สถาปนิก","status":"อีสานชื่นชมกำลังเขียนแบบเพื่อขออนุญาต","prev":"","goal":"ส่งมอบแบบภายใน 22/12/2569"},{"task":"C2","name":"แบบโครงสร้าง (ปั๊ม/ร้านค้า/สำนักงาน)","owner":"วิศวกรโยธา","status":"อีสานชื่นชมกำลังเขียนแบบเพื่อขออนุญาต","prev":"","goal":"ส่งมอบแบบภายใน 22/12/2569"},{"task":"C3","name":"แบบระบบท่อและถังที่กรอกน้ำมัน","owner":"ที่ปรึกษาสถานีบริการ (จ้างภายนอก) คุณต้น/คุณหมวย","status":"ประสานคนเขียนแบบ พลจ.คุณประพน","prev":"","goal":"ตรวจสอบแบบ นัดส่งแบบ วันที่ 8/12/2569"},{"task":"C4","name":"แบบไฟฟ้า(เฉพาะงานแรงต่ำไปตู้ MDB)","owner":"คุณหลีด การไฟฟ้า/คุณต้น","status":"รอสรุปแบบและราคาตู้ MDB","prev":"รอคิวการไฟฟ้าโนนแดงเข้าขยายแนวเขต","goal":"งานติดตั้งแล้วเสร็จภายในวันที่ 24/12/2569"},{"task":"D1","name":"งาน Clearing พื้นที่","owner":"คุณโด่ง / อีสานชื่นชม","status":"เสร็จแล้ว","prev":"","goal":"ส่งมอบงาน"},{"task":"D2","name":"ถมและปรับระดับ","owner":"คุณโด่ง / อีสานชื่นชม","status":"เสร็จแล้ว","prev":"","goal":"ส่งมอบงาน"},{"task":"D3","name":"ระบบระบายน้ำ","owner":"คุณโด่ง / อีสานชื่นชม","status":"เสร็จแล้ว","prev":"","goal":"ส่งมอบงาน"},{"task":"D6","name":"ทางเข้า-ออก","owner":"คุณโด่ง / อีสานชื่นชม","status":"เสร็จแล้ว","prev":"","goal":"ส่งมอบงาน"},{"task":"F1","name":"เกาะจ่ายน้ำมัน","owner":"(เสนอ) ผู้รับเหมาหลัก","status":"รอสรุปแบบ","prev":"","goal":"รอคุณพี ส่งแบบผังบริเวณทั้งหมด"},{"task":"F2","name":"ตู้จ่ายและหัวจ่าย (ติดตั้ง) (รอใบเสนอราคาอุปกรณ์)","owner":"(เสนอ) นิพนธ์","status":"รอสรุปแบบ","prev":"","goal":"รอคุณพี ส่งแบบผังบริเวณทั้งหมด"},{"task":"F3","name":"หลังคาคลุมตู้จ่าย (รอสรุปแบบและใบเสนอราคา)","owner":"(เสนอ) ผู้รับเหมาหลัก","status":"รอสรุปแบบ","prev":"","goal":"รอคุณพี ส่งแบบผังบริเวณทั้งหมด"},{"task":"F5","name":"ป้ายราคา ป้ายทาง ทางออก (รอสรุปแบบและใบเสนอราคา) ดำเนินการเอง","owner":"KCE Service/ช่างอ้วน/ร้านป้าย","status":"KCE / Jame ออกแบบ","prev":"รอสรุปแบบและประมาณการราคาชุดป้าย","goal":"แบบเสร็จและสรุป BOQ"},{"task":"G5","name":"ขอทะเบียนรถ","owner":"(เสนอ) คุณต้น / ธุรการ","status":"สรุปรายการรถที่ยื่นจดทะเบียน","prev":"ซ่อมบำรุงรถเบอร์ 58","goal":"ส่งมอบรถที่ซ่อมบำรุงเบอร์ 58"},{"task":"G6","name":"ใบอนุญาตขนส่งวัตถุอันตราย/ผู้ประกอบการขนส่ง (ขนส่งทางบก)","owner":"(เสนอ) ฝ่ายกฎหมาย / คุณต้น","status":"จัดเตรียมเอกสารเพื่อขอยื่นประกอบการ","prev":"","goal":"จัดเตรียมเอกสารเพื่อขอยื่นประกอบการ"},{"task":"J1","name":"ไฟ 3 เฟส","owner":"นิพนธ์ / คุณหลีด การไฟฟ้า","status":"ติดตั้งหม้อแปลงไฟฟ้า 22/11/2569","prev":"รอขยายเขตแนวไฟฟ้าแรงต่ำ","goal":"ส่งมอบงาน"}]};
+let PKGS=DATA.groups;
+const PAY_STATUS=['Draft','รออนุมัติ','จ่ายแล้ว'];
+const LL_STATUS=['ยังไม่ดำเนินการ','ขออนุมัติแบบ/วัสดุ','สั่งซื้อแล้ว','กำลังผลิต/ขนส่ง','ส่งถึงหน้างาน','ติดตั้งแล้ว'];
+const LL_IDS=['E8','G3','I3'];
+const BUDGET_PLAN=[{name:'ปั๊ม',amount:5e6},{name:'โรงแรม',amount:10e6},{name:'ซื้อรถ + เงินทุนหมุนเวียน',amount:15e6}];
+const FUNDING='ทุนตัวเอง 10 ล้านบาท + กำไรเดิมเดือนละ 5 แสนบาท ที่เหลือกู้';
+const TABS=[['dash','Dashboard','layout-dashboard'],['gantt','Master Schedule','gantt-chart'],['fc','Forecast','table'],
+  ['pay','Payment','receipt'],['pkg','กลุ่มงาน','package'],['strat','ติดตามงาน','target']];
+const T=(id,name,dur,pred,budget,pkg)=>({id,name,dur,pred,budget,pkg,pct:0,fix:'',owner:'',crit:false,detail:'',note:'',refPred:''});
+function defaults(){
+  const tasks=DATA.tasks.map(t=>({...t,longLead:LL_IDS.includes(t.id)}));
+  const s={name:'SIDA HUB — โครงการสีดา',start:'2026-10-01',adv:0,ret:0,vat:7,total:30000000,
+    vatOn:false,op:0,vo:0,prelim:0,prelimW:{},cashOv:{},actualOv:{},cutoff:todayIso(),
+    tab:'dash',view:'month',layers:{scurve:false,arrows:false,bottom:true,crit:false},fcCurve:false,leftW:592,
+    critMode:'excel',collapsed:{},llStatus:{},tasks,payments:[],log:DATA.log.map(x=>({...x})),two:DATA.two.map(x=>({...x})),
+    groups:DATA.groups.map(g=>({...g})),budgetPlan:BUDGET_PLAN.map(x=>({...x})),funding:FUNDING,golive:'K10',hotel:'I5'};
+  s.baseline=snapshot(compute(s,runCPM(s.tasks,s.start)),'ค่าเริ่มต้นจากแผนใน Excel');
+  return s;
+}
+
+/* Baseline = ค่ารายเดือน + เส้นรายวัน (ให้มุมมองสัปดาห์ตรงกับแผนตอนล็อก) */
+function snapshot(m,date){
+  return {date,values:Object.fromEntries(m.months.map(k=>[k,round2(m.planAt(monthEnd(k)))])),
+    from:m.s0,days:Array.from({length:m.end-m.s0+1},(_,i)=>round2(m.planAt(m.s0+i)))};
+}
+
+/* ============ ตัวช่วยวันที่/ตัวเลข ============ */
+function dayNum(iso){const [y,m,d]=iso.split('-').map(Number);return Date.UTC(y,m-1,d)/864e5}
+function isoOf(n){return new Date(n*864e5).toISOString().slice(0,10)}
+function todayIso(){const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)}
+const monthKey=n=>isoOf(n).slice(0,7);
+function monthStart(k){return dayNum(k+'-01')}
+function addMonth(k,i){const [y,m]=k.split('-').map(Number);return new Date(Date.UTC(y,m-1+i,1)).toISOString().slice(0,7)}
+function monthEnd(k){return monthStart(addMonth(k,1))-1}
+const mLabel=k=>{const [y,m]=k.split('-').map(Number);return TH_M[m-1]+' '+String(y+543).slice(2)};
+const dLabel=n=>{const d=new Date(n*864e5);return d.getUTCDate()+' '+TH_M[d.getUTCMonth()]+' '+String(d.getUTCFullYear()+543).slice(2)};
+const fmt=n=>Math.round(n).toLocaleString('en-US');
+const compact=n=>Math.abs(n)>=1e6?(n/1e6).toFixed(Math.abs(n)>=1e7?1:2)+'M':Math.abs(n)>=1e3?Math.round(n/1e3)+'K':String(Math.round(n));
+const pct=(n,d=1)=>n.toFixed(d)+'%';
+const round2=n=>Math.round(n*100)/100;
+const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
+const toNum=v=>{const n=Number(String(v??'').replace(/[,฿%\s]/g,''));return Number.isFinite(n)?n:NaN};
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=(q,el=document)=>el.querySelector(q);
+
+/* ============ CPM ENGINE ============ */
+function parsePred(str,codes){
+  const out=[];
+  for(const raw of String(str||'').split(',')){
+    const part=raw.trim();
+    if(!part||part==='-')continue;
+    const up=part.toUpperCase();
+    const code=codes.filter(c=>up.startsWith(c.toUpperCase())).sort((a,b)=>b.length-a.length)
+      .find(c=>/^\s*(FS|SS|FF)?\s*([+-]\s*\d+)?\s*(D|วัน)?$/.test(up.slice(c.length)));
+    if(!code)throw new Error(`Predecessor "${part}" ไม่ถูกต้อง (ใช้รหัสที่มีอยู่ เช่น P1, P3.1SS+35, P4.1FF-5)`);
+    const m=up.slice(code.length).match(/^\s*(FS|SS|FF)?\s*([+-]\s*\d+)?/);
+    out.push({id:code,type:m[1]||'FS',lag:m[2]?Number(m[2].replace(/\s/g,'')):0});
+  }
+  return out;
+}
+/* คืนค่า ES/EF/LS/LF เป็น offset (วันแรก = 0), EF = ES + Dur - 1 */
+function runCPM(tasks,start='2026-10-01'){
+  const base=dayNum(start);
+  const codes=tasks.map(t=>t.id), map={};
+  for(const t of tasks){
+    if(map[t.id])throw new Error('รหัส WBS ซ้ำ: '+t.id);
+    map[t.id]={t,links:parsePred(t.pred,codes),succ:[],dur:Math.max(1,Math.round(t.dur)||1)};
+  }
+  for(const id of codes)for(const l of map[id].links){
+    if(l.id===id)throw new Error(`วงรอบซ้อน (Circular): ${id} → ${id}`);
+    map[l.id].succ.push({id,type:l.type,lag:l.lag});
+  }
+  const order=[],mark={},stack=[];
+  const visit=id=>{
+    if(mark[id]===2)return;
+    if(mark[id]===1)throw new Error('วงรอบซ้อน (Circular): '+[...stack.slice(stack.indexOf(id)),id].reverse().join(' → '));
+    mark[id]=1;stack.push(id);
+    map[id].links.forEach(l=>visit(l.id));
+    stack.pop();mark[id]=2;order.push(id);
+  };
+  codes.forEach(visit);
+  for(const id of order){ // Forward pass
+    const n=map[id];let es=null;
+    for(const l of n.links){
+      const p=map[l.id];
+      const c=l.type==='SS'?p.es+l.lag : l.type==='FF'?p.ef+l.lag-n.dur+1 : p.ef+1+l.lag;
+      es=es===null?c:Math.max(es,c);
+    }
+    const fixed=n.t.fix?dayNum(n.t.fix)-base:null;
+    n.conflict=fixed!==null&&es!==null&&es>fixed;   // วันกำหนดเองเร็วกว่าที่งานก่อนหน้ายอมให้
+    n.es=fixed??es??0;n.ef=n.es+n.dur-1;
+  }
+  const end=Math.max(0,...order.map(id=>map[id].ef));
+  for(const id of [...order].reverse()){ // Backward pass
+    const n=map[id];let lf=end;
+    for(const s of n.succ){
+      const q=map[s.id];
+      lf=Math.min(lf, s.type==='SS'?q.ls-s.lag+n.dur-1 : s.type==='FF'?q.lf-s.lag : q.ls-1-s.lag);
+    }
+    n.lf=lf;n.ls=lf-n.dur+1;n.tf=n.ls-n.es;n.crit=n.tf<=0;
+  }
+  return {map,end};
+}
+
+/* ============ โมเดลคำนวณต่อเนื่อง (Cascading) ============ */
+function compute(s,cpm){
+  const b0=dayNum(s.start), cut=dayNum(s.cutoff);
+  const rows=s.tasks.map(t=>{
+    const n=cpm.map[t.id];
+    return {t,es:b0+n.es,ef:b0+n.ef,ls:b0+n.ls,lf:b0+n.lf,dur:n.dur,tf:n.tf,cpmCrit:n.crit,conflict:n.conflict,
+      crit:s.critMode==='cpm'?n.crit:!!t.crit,links:n.links,planPct:clamp((cut-(b0+n.es)+1)/n.dur,0,1)*100};
+  });
+  const s0=rows.length?Math.min(...rows.map(r=>r.es)):b0;
+  const end=b0+cpm.end;
+  const budget=s.tasks.reduce((a,t)=>a+t.budget,0);
+  const keys=[monthKey(s0),monthKey(end),...s.payments.map(p=>p.month),...Object.keys(s.cashOv)].sort();
+  const months=[];for(let k=keys[0];k<=keys[keys.length-1]&&months.length<120;k=addMonth(k,1))months.push(k);
+
+  const taskValue=d=>rows.reduce((a,r)=>a+r.t.budget*clamp((d-r.es+1)/r.dur,0,1),0);
+  const weight=rows.reduce((a,r)=>a+r.dur,0);  // ถ่วงน้ำหนักตามจำนวนวัน (แบบเดียวกับสูตรใน Excel)
+  const planAt=d=>weight?rows.reduce((a,r)=>a+r.dur*clamp((d-r.es+1)/r.dur,0,1),0)/weight*100:0;
+  const pm=months.filter(k=>k>=monthKey(s0)&&k<=monthKey(end));
+  const wSum=pm.reduce((a,k)=>a+(s.prelimW[k]??1),0);
+  const prelimMonth=k=>pm.includes(k)&&wSum>0?s.prelim*(s.prelimW[k]??1)/wSum:0;
+  const prelimValue=d=>months.reduce((a,k)=>a+prelimMonth(k)*clamp((d-monthStart(k)+1)/(monthEnd(k)-monthStart(k)+1),0,1),0);
+
+  const vatF=s.vatOn?1+s.vat/100:1, opF=1+s.op/100;
+  const forecastAcc=d=>(taskValue(d)+prelimValue(d))*opF*vatF;
+
+  let prev=0;
+  const fc=months.map(k=>{
+    const cum=taskValue(monthEnd(k)), task=cum-prev, pre=prelimMonth(k);prev=cum;
+    const base=task+pre, net=base*opF*vatF;
+    return {k,task,pre,base,adj:net-base,net,prog:planAt(monthEnd(k))-planAt(monthStart(k)-1)};
+  });
+  let a=0,p=0;fc.forEach(r=>{a+=r.net;p+=r.prog;r.netAcc=a;r.progAcc=p});
+
+  const cash=months.map(k=>{
+    const paid=s.payments.filter(x=>x.status==='จ่ายแล้ว'&&x.month===k).map(ipc);
+    const ov=s.cashOv[k];
+    const ex=ov??paid.reduce((q,x)=>q+x.net,0);
+    const inc=ov!=null?ov*(1+s.vat/100):paid.reduce((q,x)=>q+x.gross,0);
+    return {k,ex,inc,val:s.vatOn?inc:ex,manual:ov!=null};
+  });
+  const cutKey=monthKey(cut);
+  let lastCash=cutKey;cash.forEach(c=>{if(c.val&&c.k>lastCash)lastCash=c.k});
+  let c=0;cash.forEach(x=>{c+=x.val;x.acc=x.k<=lastCash?c:null});
+
+  const actAuto=k=>{
+    const d=Math.min(monthEnd(k),cut);
+    const v=rows.reduce((q,r)=>{
+      const earned=r.dur*r.t.pct/100;
+      if(r.es>cut)return q+(k===cutKey?earned:0);
+      return q+earned*clamp((d-r.es+1)/(Math.min(cut,r.ef)-r.es+1),0,1);
+    },0);
+    return weight?v/weight*100:0;
+  };
+  const actual=months.map(k=>k>cutKey?null:(s.actualOv[k]??actAuto(k)));
+  const actualNow=s.actualOv[cutKey]??actAuto(cutKey);
+
+  const bKeys=Object.keys(s.baseline?.values||{}).sort();
+  const baseM=k=>{if(!bKeys.length)return null;if(k<bKeys[0])return 0;if(k>bKeys[bKeys.length-1])return s.baseline.values[bKeys[bKeys.length-1]];return s.baseline.values[k]??0};
+
+  const endOf=id=>rows.find(r=>r.t.id===id)?.ef??null;
+  return {s0,end,cut,cutKey,rows,budget,weight,months,fc,cash,actual,actualNow,baseM,planAt,forecastAcc,prelimMonth,
+    planNow:planAt(cut),totalDays:rows.length?end-s0+1:0,golive:endOf(s.golive),hotel:endOf(s.hotel),
+    critCount:rows.filter(r=>r.crit).length,ev:rows.reduce((a,r)=>a+r.t.budget*r.t.pct/100,0)};
+}
+function ipc(p){
+  const advDed=p.type==='advance'?0:p.value*p.advPct/100;
+  const retDed=p.type==='advance'?0:p.value*p.retPct/100;
+  const net=p.value-advDed-retDed, vatAmt=net*p.vat/100;
+  return {...p,advDed,retDed,net,vatAmt,gross:net+vatAmt};
+}
+const pkgBudget=id=>S.tasks.filter(t=>t.pkg===id).reduce((a,t)=>a+t.budget,0);
+const pkgRet=()=>S.ret;
+function pkgSummary(){
+  return PKGS.map(p=>{
+    const rows=M.rows.filter(r=>r.t.pkg===p.id), w=rows.reduce((a,r)=>a+r.dur,0), avg=f=>w?rows.reduce((a,r)=>a+r.dur*f(r),0)/w:0;
+    const budget=pkgBudget(p.id), retAmt=budget*S.ret/100;
+    const paid=S.payments.filter(x=>x.pkg===p.id&&x.status==='จ่ายแล้ว').map(ipc);
+    return {...p,rows,budget,retPct:S.ret,retAmt,es:rows.length?Math.min(...rows.map(r=>r.es)):null,ef:rows.length?Math.max(...rows.map(r=>r.ef)):null,
+      plan:avg(r=>r.planPct),act:avg(r=>r.t.pct),paidN:paid.length,
+      paidEx:paid.reduce((a,x)=>a+x.net,0),paidInc:paid.reduce((a,x)=>a+x.gross,0),held:paid.reduce((a,x)=>a+x.retDed,0)};
+  });
+}
+
+/* ============ State ============ */
+let S, M, printing=false, charts=[];
+function validState(s){
+  if(!s||!Array.isArray(s.tasks)||!Array.isArray(s.payments)||!/^\d{4}-\d{2}-\d{2}$/.test(s.start))throw new Error('โครงสร้างข้อมูลไม่ถูกต้อง');
+  const d=defaults(), out={...d,...s,layers:{...d.layers,...s.layers}};
+  const str=v=>String(v??'');
+  out.groups=(Array.isArray(s.groups)&&s.groups.length?s.groups:d.groups).map(g=>({id:str(g.id).replace(/[^\wก-๙-]/g,''),name:str(g.name)}));
+  out.budgetPlan=Array.isArray(s.budgetPlan)?s.budgetPlan.map(x=>({name:str(x.name),amount:Number(x.amount)||0}))
+    :(Number(s.total)>0&&Number(s.total)!==30e6?[{name:'งบประมาณโครงการ',amount:Number(s.total)}]:d.budgetPlan);
+  out.log=(Array.isArray(s.log)?s.log:d.log).map(l=>({rid:str(l.rid),week:str(l.week),task:str(l.task),goal:str(l.goal),planned:Number(l.planned)||0,actual:Number(l.actual)||0,output:str(l.output),blocker:str(l.blocker),decision:str(l.decision),next:str(l.next),due:str(l.due),link:str(l.link)}))
+    .map(l=>({...l,week:/^\d{4}-\d{2}-\d{2}$/.test(l.week)?l.week:'',due:/^\d{4}-\d{2}-\d{2}$/.test(l.due)?l.due:''}));
+  out.two=(Array.isArray(s.two)?s.two:d.two).map(x=>({task:str(x.task),name:str(x.name),owner:str(x.owner),status:str(x.status),prev:str(x.prev),goal:str(x.goal)}));
+  out.tasks=out.tasks.map(t=>({longLead:t.longLead??LL_IDS.includes(t.id),fix:/^\d{4}-\d{2}-\d{2}$/.test(t.fix)?t.fix:'',owner:String(t.owner??''),crit:!!t.crit,detail:String(t.detail??''),note:String(t.note??''),refPred:String(t.refPred??''),id:String(t.id),name:String(t.name??''),dur:Math.max(1,Math.round(Number(t.dur))||1),pred:String(t.pred??'-'),
+    budget:Number(t.budget)||0,pkg:out.groups.some(p=>p.id===t.pkg)?t.pkg:out.groups[0].id,pct:clamp(Number(t.pct)||0,0,100)}));
+  out.payments=out.payments.map((p,i)=>({uid:String(p.uid||'u'+Date.now()+i).replace(/[^\w-]/g,''),doc:String(p.doc??''),type:p.type==='advance'?'advance':'progress',
+    pkg:out.groups.some(x=>x.id===p.pkg)?p.pkg:out.groups[0].id,no:Number(p.no)||0,month:/^\d{4}-\d{2}$/.test(p.month)?p.month:out.start.slice(0,7),
+    value:Number(p.value)||0,advPct:Number(p.advPct)||0,retPct:Number(p.retPct)||0,vat:Number(p.vat)||0,status:PAY_STATUS.includes(p.status)?p.status:'Draft'}));
+  for(const k of ['adv','ret','vat','total','op','vo','prelim','leftW'])out[k]=Number(out[k])||0;
+  runCPM(out.tasks,out.start);
+  return out;
+}
+function load(){
+  try{const raw=localStorage.getItem(KEY);if(raw)return validState(JSON.parse(raw))}
+  catch(e){console.warn(e);setTimeout(()=>toast('อ่านข้อมูลที่บันทึกไว้ไม่ได้ ใช้ค่าเริ่มต้นแทน','err'),100)}
+  return defaults();
+}
+let storeWarned=false;
+const DATA_KEYS=['name','tasks','groups','payments','log','two','budgetPlan','funding','golive','hotel','llStatus','adv','ret','vat','op','vo','prelim','prelimW','cashOv','actualOv','baseline','start'];
+const dataSig=()=>JSON.stringify(DATA_KEYS.map(k=>S[k]));
+let hist=[], lastSig=null;
+function undo(){
+  const sig=hist.pop();if(!sig)return toast('ไม่มีรายการให้เลิกทำ');
+  JSON.parse(sig).forEach((v,i)=>S[DATA_KEYS[i]]=v);lastSig=sig;closeModal();update();toast('เลิกทำแล้ว','ok');
+}
+function save(){
+  const sig=dataSig();
+  if(lastSig!==null&&sig!==lastSig){hist.push(lastSig);if(hist.length>30)hist.shift()}
+  lastSig=sig;
+  try{localStorage.setItem(KEY,JSON.stringify(S));saveUi()}
+  catch(e){if(!storeWarned){storeWarned=true;toast('เบราว์เซอร์ไม่อนุญาตให้บันทึกอัตโนมัติ กรุณา Export JSON เก็บไว้','err')}}
+  scheduleSync();
+}
+let pending=0;
+function update(){save();clearTimeout(pending);pending=setTimeout(render,0)}
+/* แก้โครงสร้าง CPM แบบปลอดภัย: ถ้าผิด/วงรอบ ให้ย้อนกลับ */
+function safeTasks(mutate){
+  const before=JSON.stringify(S.tasks);
+  try{mutate();runCPM(S.tasks,S.start);return true}
+  catch(e){S.tasks=JSON.parse(before);toast(e.message,'err');return false}
+}
+function toast(msg,type=''){
+  const d=document.createElement('div');d.className='toast '+type;d.textContent=msg;
+  $('#toasts').appendChild(d);setTimeout(()=>d.remove(),type==='err'?6500:3200);
+}
+
+/* ============ ส่วนประกอบ UI ============ */
+const safeUrl=u=>/^https?:\/\//i.test(u)?esc(u):'';
+const linkify=text=>esc(text).replace(/https?:\/\/[^\s]+/g,u=>`<a href="${u}" target="_blank" rel="noopener" style="color:var(--blue);text-decoration:underline">เปิดเอกสาร</a>`);
+const shortDate=n=>{const [y,m,d]=isoOf(n).split('-');return `${d}/${m}/${String(+y+543).slice(2)}`};
+function parseThaiDate(v){
+  let y,m,d,x;
+  if(x=v.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/))[,y,m,d]=x.map(Number);
+  else if(x=v.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2}|\d{4})$/)){[,d,m,y]=x.map(Number);if(y<100)y+=y>=50?2500:2000}
+  else return null;
+  if(y>2400)y-=543;
+  const iso=`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+  return y>=2000&&y<2100&&m>=1&&m<=12&&d>=1&&isoOf(dayNum(iso))===iso?iso:null;
+}
+const vatSeg=()=>`<div class="seg" role="group" aria-label="โหมด VAT">
+  <button data-act="vat" data-v="1" class="${S.vatOn?'on':''}" aria-pressed="${S.vatOn}">รวม VAT (${+S.vat}%)</button>
+  <button data-act="vat" data-v="0" class="${S.vatOn?'':'on'}" aria-pressed="${!S.vatOn}">ไม่รวม VAT</button></div>`;
+const vatBadge=()=>`<span class="badge b-vat">${S.vatOn?`(รวม VAT ${+S.vat}%)`:'(ไม่รวม VAT)'}</span>`;
+const inp=(k,val,extra='')=>`<input class="edit" data-k="${k}" value="${esc(val)}" ${extra}>`;
+const opt=(list,sel)=>list.map(v=>{const [val,label]=Array.isArray(v)?v:[v,v];return `<option value="${esc(val)}" ${val===sel?'selected':''}>${esc(label)}</option>`}).join('');
+function progressBadge(){
+  const d=M.actualNow-M.planNow;
+  return d>1?`<span class="badge b-ok">▲ Ahead +${d.toFixed(1)}%</span>`:d<-1?`<span class="badge b-bad">▼ Delay ${d.toFixed(1)}%</span>`:`<span class="badge b-vat">● On Plan (${d>=0?'+':''}${d.toFixed(1)}%)</span>`;
+}
+
+/* ============ ระบบสีสถานะ (ใช้ร่วมทุกแท็บ) ============ */
+const ST={
+  'เสร็จแล้ว':{c:'#0aac23',tint:'#CDEFD3',ink:'#fff',icon:'✓'},
+  'ตามแผน':{c:'#257de0',tint:'#CFE3FA',ink:'#fff',icon:'●'},
+  'เฝ้าระวัง':{c:'#fbb315',tint:'#FDEBC0',ink:'#3B2A00',icon:'!'},
+  'ล่าช้า':{c:'#dc3c3d',tint:'#F7CFCF',ink:'#fff',icon:'▼'},
+  'ยังไม่เริ่ม':{c:'#C9D1DB',tint:'#EEF1F5',ink:'#334155',icon:'○'}
+};
+const ST_ORDER=['เสร็จแล้ว','ตามแผน','เฝ้าระวัง','ล่าช้า','ยังไม่เริ่ม'];
+const LATE_GAP=10; // ช้ากว่าแผนเกิน 10 จุด % = ล่าช้า, น้อยกว่านั้น = เฝ้าระวัง
+const bucket=r=>{const s=statusOf(r)[0];return s==='เร็วกว่าแผน'?'ตามแผน':s};
+const stPill=s=>{const x=ST[s]||ST['ตามแผน'];return `<span class="st-pill" style="--c:${x.c};--t:${x.tint}"><i>${x.icon}</i>${s}</span>`};
+/* สุขภาพภาพรวม จากส่วนต่าง Actual − Plan */
+function health(d){
+  return d>=-2?{k:'ตามแผน',c:'#0aac23',bg:'#E7F7EA',ink:'#0B6B1C',icon:'circle-check',msg:'โครงการเดินตามแผน'}
+    :d>=-7?{k:'เฝ้าระวัง',c:'#fbb315',bg:'#FEF5DC',ink:'#7A5200',icon:'triangle-alert',msg:'เริ่มช้ากว่าแผน ควรติดตามใกล้ชิด'}
+    :{k:'ล่าช้า',c:'#dc3c3d',bg:'#FCE9E9',ink:'#A3191A',icon:'octagon-alert',msg:'ช้ากว่าแผนอย่างมีนัยสำคัญ ต้องเร่งแก้ไข'};
+}
+/* แถบสถานะแบ่งส่วน (จำนวนกิจกรรมตามสถานะ) */
+function segBar(rows,{h=22,labels=true}={}){
+  const n=rows.length;if(!n)return '<div class="seg-bar empty" style="height:'+h+'px"></div>';
+  const cnt={};rows.forEach(r=>{const b=bucket(r);cnt[b]=(cnt[b]||0)+1});
+  return `<div class="seg-bar" style="height:${h}px">${ST_ORDER.filter(s=>cnt[s]).map(s=>{
+    const w=cnt[s]/n*100, x=ST[s];
+    return `<div style="flex:${cnt[s]} 1 0;background:${x.c};color:${x.ink}" title="${s}: ${cnt[s]} กิจกรรม (${w.toFixed(0)}%)">${labels&&w>=7?cnt[s]:''}</div>`}).join('')}</div>`;
+}
+/* Bullet: แถบ = ทำได้จริง, ขีดดำ = แผน */
+function bullet(act,plan,color,h=10){
+  return `<div class="bullet" style="height:${h}px" title="ทำได้จริง ${act.toFixed(1)}% · แผน ${plan.toFixed(1)}%">
+    <div class="bullet-fill" style="width:${clamp(act,0,100)}%;background:${color}"></div>
+    <div class="bullet-mark" style="left:calc(${clamp(plan,0,100)}% - 1px)"></div></div>`;
+}
+const gapColor=(act,plan)=>act>=100?ST['เสร็จแล้ว'].c:plan-act>LATE_GAP?ST['ล่าช้า'].c:plan-act>2?ST['เฝ้าระวัง'].c:ST['ตามแผน'].c;
+const varChip=d=>{const v=Math.abs(d)<0.05?0:d;const c=v<=-LATE_GAP?'bad':v<-2?'warn':v>0.5?'ok':'neu';
+  return `<span class="var-chip ${c}">${v>0?'+':v<0?'−':''}${Math.abs(v).toFixed(1)}</span>`};
+
+/* ============ แท็บ 1: Dashboard ============ */
+function viewDash(){
+  const d=M.actualNow-M.planNow, H=health(d), spi=M.planNow>0?M.actualNow/M.planNow:1;
+  const cnt={};M.rows.forEach(r=>{const b=bucket(r);cnt[b]=(cnt[b]||0)+1});
+  const toGo=M.golive==null?null:M.golive-M.cut;
+  const critOpen=M.rows.filter(r=>r.crit&&r.t.pct<100).length;
+  const pk=pkgSummary();
+  const span=Math.max(1,M.end-M.s0+1), xp=n=>clamp((n-M.s0)/span*100,0,100), cutX=xp(M.cut+.5);
+
+  /* --- งานที่ต้องเร่ง --- */
+  const urgent=M.rows.filter(r=>['ล่าช้า','เฝ้าระวัง'].includes(bucket(r)))
+    .map(r=>({r,gap:r.planPct-r.t.pct})).sort((a,b)=>b.gap-a.gap);
+  const urgentList=urgent.slice(0,8).map(({r,gap})=>{const i=S.tasks.indexOf(r.t),b=bucket(r);
+    return `<button class="u-row" data-act="info" data-i="${i}" title="${esc(r.t.id)} ${esc(r.t.name)} — คลิกเพื่อแก้ไข">
+      <span class="u-id" style="--c:${ST[b].c}">${esc(r.t.id)}${r.crit?'<b class="crit-dot" title="งานวิกฤต">◆</b>':''}</span>
+      <span class="u-name"><span>${esc(r.t.name)}</span><small>${esc(r.t.owner||'ยังไม่ระบุผู้รับผิดชอบ')} · ครบกำหนด ${dLabel(r.ef)}</small></span>
+      <span class="u-bar">${bullet(r.t.pct,r.planPct,ST[b].c,8)}<small>${r.t.pct}% จากแผน ${r.planPct.toFixed(0)}%</small></span>
+      <span class="u-gap" style="color:${b==='ล่าช้า'?'#A3191A':'#7A5200'}">−${gap.toFixed(0)}</span></button>`}).join('');
+
+  /* --- 30 วันข้างหน้า --- */
+  const ahead=[];
+  M.rows.forEach(r=>{
+    if(r.t.pct>=100)return;
+    if(r.es>M.cut&&r.es<=M.cut+30)ahead.push({d:r.es,kind:'เริ่ม',r});
+    if(r.ef>=M.cut&&r.ef<=M.cut+30)ahead.push({d:r.ef,kind:'ครบกำหนด',r});
+  });
+  ahead.sort((a,b)=>a.d-b.d);
+  const aheadList=ahead.slice(0,9).map(({d,kind,r})=>{const i=S.tasks.indexOf(r.t),dt=new Date(d*864e5);
+    return `<button class="a-row" data-act="info" data-i="${i}">
+      <span class="a-date"><b>${dt.getUTCDate()}</b>${TH_M[dt.getUTCMonth()]}</span>
+      <span class="a-kind ${kind==='เริ่ม'?'start':'due'}">${kind}</span>
+      <span class="u-name"><span>${esc(r.t.id)} ${esc(r.t.name)}</span><small>${esc(r.t.owner||'–')} · อีก ${d-M.cut} วัน${r.crit?' · <b style="color:#A3191A">งานวิกฤต</b>':''}</small></span>
+      ${stPill(bucket(r))}</button>`}).join('');
+
+  /* --- ตารางกลุ่มงาน --- */
+  const monthsTicks=M.months.filter(k=>monthStart(k)>=M.s0&&monthStart(k)<=M.end);
+  const pkgRows=pk.map(p=>{
+    const done=p.rows.filter(r=>r.t.pct>=100).length, gc=gapColor(p.act,p.plan);
+    const left=p.es==null?0:xp(p.es), w=p.es==null?0:Math.max(.8,xp(p.ef+1)-left);
+    return `<tr>
+      <td><div class="pk-name"><b style="--c:${gc}">${esc(p.id)}</b><span title="${esc(p.name)}">${esc(p.name)}</span></div></td>
+      <td><div class="mini-tl">${monthsTicks.map(k=>`<i style="left:${xp(monthStart(k))}%"></i>`).join('')}
+        ${p.es==null?'':`<div class="mini-span" style="left:${left}%;width:${w}%" title="${dLabel(p.es)} – ${dLabel(p.ef)}"><div style="width:${p.act}%"></div></div>`}
+        <div class="mini-cut" style="left:${cutX}%"></div></div></td>
+      <td><div style="display:flex;align-items:center;gap:8px">${segBar(p.rows,{h:18})}<span class="num muted" style="min-width:44px">${done}/${p.rows.length}</span></div></td>
+      <td><div style="display:flex;align-items:center;gap:10px">${bullet(p.act,p.plan,gc,10)}<span class="num" style="min-width:86px"><b>${p.act.toFixed(0)}%</b> <span class="muted">/ ${p.plan.toFixed(0)}%</span></span></div></td>
+      <td class="num">${varChip(p.act-p.plan)}</td>
+      <td class="num muted">${p.ef==null?'–':dLabel(p.ef)}</td></tr>`}).join('');
+
+  const legend=ST_ORDER.map(s=>`<span class="lg"><i style="background:${ST[s].c}"></i>${s}</span>`).join('');
+  const cond=[['VAT (%)','vat',S.vat],['Advance Payment (%)','adv',S.adv],['Retention (%)','ret',S.ret]];
+  const bp=S.budgetPlan, bpTot=bp.reduce((a,x)=>a+x.amount,0)||1, BPC=['#257de0','#00b894','#6a4ce2','#f47230','#ee7fac'];
+
+  return `
+  <section class="hero keep" style="--hc:${H.c};--hbg:${H.bg};--hink:${H.ink}">
+    <div class="hero-badge"><i data-lucide="${H.icon}"></i><div><small>สถานะโครงการ ณ ${dLabel(M.cut)}</small><b>${H.k==='ล่าช้า'?'ล่าช้ากว่าแผน':H.k}</b></div></div>
+    <div class="hero-msg"><b>${H.msg}</b><span>ทำได้จริง <b>${pct(M.actualNow)}</b> เทียบแผน <b>${pct(M.planNow)}</b> (${d>=0?'+':'−'}${Math.abs(d).toFixed(1)} จุด) · ประสิทธิภาพเวลา SPI <b>${spi.toFixed(2)}</b> · งานล่าช้า <b>${cnt['ล่าช้า']||0}</b> · เฝ้าระวัง <b>${cnt['เฝ้าระวัง']||0}</b></span></div>
+    <div class="hero-count"><small>GO-LIVE ปั๊ม+Hub+ร้านค้า</small><b>${toGo==null?'–':toGo>=0?toGo:'เลย '+(-toGo)}</b><span>${toGo==null?'':'วัน · '+dLabel(M.golive)}</span></div>
+  </section>
+
+  <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 print:grid-cols-4 gap-4 mt-4">
+    <div class="card kpi keep"><div class="kpi-h">ความก้าวหน้าสะสม<i data-lucide="activity"></i></div>
+      <div class="kpi-big">${pct(M.actualNow)}<span>ทำได้จริง</span></div>
+      ${bullet(M.actualNow,M.planNow,H.c,12)}
+      <div class="kpi-foot"><span><i class="tick"></i>แผน ${pct(M.planNow)}</span>${varChip(d)}</div></div>
+    <div class="card kpi keep"><div class="kpi-h">สถานะกิจกรรม (${M.rows.length})<i data-lucide="list-checks"></i></div>
+      <div class="kpi-big">${cnt['เสร็จแล้ว']||0}<span>เสร็จแล้ว</span></div>
+      ${segBar(M.rows,{h:14,labels:false})}
+      <div class="kpi-legend">${ST_ORDER.map(s=>`<span><i style="background:${ST[s].c}"></i>${s} <b>${cnt[s]||0}</b></span>`).join('')}</div></div>
+    <div class="card kpi keep"><div class="kpi-h">กำหนดเปิดบริการ (CPM)<i data-lucide="flag"></i></div>
+      <div class="kpi-big" style="font-size:26px">${M.golive==null?'–':dLabel(M.golive)}<span>GO-LIVE</span></div>
+      <div class="kpi-rows"><span>โรงแรม</span><b>${M.hotel==null?'–':dLabel(M.hotel)}</b><span>จบทั้งโครงการ</span><b>${dLabel(M.end)}</b>
+      <span>งานวิกฤตที่ยังไม่เสร็จ</span><b style="color:#A3191A">${critOpen} งาน</b></div></div>
+    <div class="card kpi keep"><div class="kpi-h">งบประมาณโครงการ<i data-lucide="wallet"></i></div>
+      <div class="kpi-big">${(S.total/1e6).toLocaleString('en-US',{maximumFractionDigits:2})}<span>ล้านบาท</span></div>
+      <div class="seg-bar" style="height:12px">${bp.map((x,i)=>`<div style="flex:${x.amount} 1 0;background:${BPC[i%5]}" title="${esc(x.name)} ${fmt(x.amount)} บาท"></div>`).join('')}</div>
+      <div class="kpi-legend">${bp.map((x,i)=>`<span><i style="background:${BPC[i%5]}"></i>${esc(x.name)} <b>${+(x.amount/1e6).toFixed(2)}</b></span>`).join('')}</div>
+      <div class="note-warn"><i data-lucide="info"></i>ระบุงบรายกิจกรรมแล้ว ${fmt(M.budget)} บาท (${(M.budget/(S.total||1)*100).toFixed(1)}%)</div></div>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-12 print:grid-cols-12 gap-4 mt-4">
+    <div class="card keep lg:col-span-7 print:col-span-7"><div class="card-h"><h3>S-Curve ความก้าวหน้าสะสม: แผน vs ทำได้จริง</h3><span class="muted" style="font-size:12px">ถ่วงน้ำหนักตามจำนวนวัน</span></div>
+      <div style="height:320px;padding:6px 14px 12px;position:relative"><canvas id="chProg" aria-label="กราฟ S-Curve แผนเทียบผลจริง"></canvas></div></div>
+    <div class="card keep lg:col-span-5 print:col-span-5"><div class="card-h"><h3><span class="dot" style="background:#dc3c3d"></span>งานที่ต้องเร่ง <span class="muted" style="font-weight:400">(${urgent.length} งาน · เรียงตามความช้า)</span></h3>
+      <button class="btn no-print" data-act="tab" data-v="gantt">ดูทั้งหมด<i data-lucide="arrow-right"></i></button></div>
+      <div class="list">${urgentList||'<p class="empty-msg">ไม่มีงานที่ช้ากว่าแผน 🎉</p>'}</div>
+      <div class="list-foot">ตัวเลขขวา = จุด % ที่ช้ากว่าแผน · แถบ = ทำได้จริง · ขีดดำ = แผน ณ วันนี้</div></div>
+  </div>
+
+  <div class="card keep mt-4"><div class="card-h"><h3>ความก้าวหน้ารายกลุ่มงาน</h3><div class="lg-row">${legend}<span class="lg"><i class="tick"></i>แผน ณ Cut-Off</span></div></div>
+    <div class="scroll-x" style="padding:6px 8px 10px"><table class="pk-t"><thead><tr>
+      <th style="width:22%">กลุ่มงาน</th><th style="width:22%">ช่วงเวลา (เส้นส้ม = วันนี้)</th><th style="width:21%">สถานะกิจกรรม</th><th style="width:22%">ทำได้จริง / แผน</th><th class="num">ส่วนต่าง</th><th class="num">จบกลุ่ม</th></tr></thead>
+      <tbody>${pkgRows}</tbody></table></div></div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-12 print:grid-cols-12 gap-4 mt-4">
+    <div class="card keep lg:col-span-5 print:col-span-5"><div class="card-h"><h3><span class="dot" style="background:#257de0"></span>30 วันข้างหน้า <span class="muted" style="font-weight:400">(${ahead.length} รายการ)</span></h3></div>
+      <div class="list">${aheadList||'<p class="empty-msg">ไม่มีงานเริ่มหรือครบกำหนดใน 30 วัน</p>'}</div></div>
+    <div class="card keep lg:col-span-7 print:col-span-7"><div class="card-h"><h3>กระแสเงินสดสะสม: Forecast vs จ่ายจริง ${vatBadge()}</h3>${vatSeg()}</div>
+      <div style="height:280px;padding:6px 14px 4px;position:relative"><canvas id="chCash" aria-label="กราฟกระแสเงินสด"></canvas></div>
+      <div class="note-warn" style="margin:0 16px 14px"><i data-lucide="info"></i>Forecast คิดจากงบที่ระบุรายกิจกรรมเท่านั้น (${fmt(M.budget)} จาก ${fmt(S.total)} บาท) — เติมงบในแท็บ Master Schedule เพื่อให้เส้นครบ</div></div>
+  </div>
+
+  <details class="card mt-4 settings no-print"><summary><i data-lucide="settings-2"></i>ตั้งค่าโครงการและเงื่อนไขสัญญา<span class="muted">VAT · Advance · Retention · วันเริ่ม · Cut-Off · Milestone</span></summary>
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-3" style="padding:4px 16px 16px">
+      ${cond.map(([l,k,v])=>`<div class="field"><label for="f-${k}">${l}</label>${inp(k,v,`id="f-${k}" inputmode="decimal"`)}</div>`).join('')}
+      <div class="field"><label for="f-start">วันเริ่มโครงการ (เลื่อนทั้งแผน)</label><input class="edit" type="date" id="f-start" data-k="start" value="${isoOf(M.s0)}"></div>
+      <div class="field"><label for="f-cut">Cut-Off Date</label><input class="edit" type="date" id="f-cut" data-k="cutoff" value="${S.cutoff}"></div>
+      <div class="field md:col-span-2"><label>กิจกรรม GO-LIVE</label><select class="edit" data-k="golive">${opt(S.tasks.map(t=>[t.id,t.id+' '+t.name]),S.golive)}</select></div>
+      <div class="field md:col-span-2"><label>กิจกรรมเปิดโรงแรม</label><select class="edit" data-k="hotel">${opt(S.tasks.map(t=>[t.id,t.id+' '+t.name]),S.hotel)}</select></div>
+      <div class="field" style="display:flex;align-items:flex-end"><button class="btn" data-act="budget"><i data-lucide="pencil"></i>แก้ไขแผนงบ</button></div>
+    </div></details>`;
+}
+function drawCharts(){
+  if(typeof Chart==='undefined'){document.querySelectorAll('canvas').forEach(c=>c.parentElement.innerHTML='<p style="color:var(--sub)">โหลดไลบรารีกราฟไม่ได้ ตรวจสอบการเชื่อมต่ออินเทอร์เน็ต</p>');return}
+  Chart.defaults.font.family='Sarabun';Chart.defaults.font.size=12.5;Chart.defaults.color='#666666';
+  const make=(id,cfg)=>{const el=$('#'+id);if(el)charts.push(new Chart(el,cfg))};
+  const grid={color:'#ECEFF3'}, border={color:'#C2C2C2'};
+  const ticksX=M.months.map(k=>monthStart(k)).filter(n=>n>=M.s0-1&&n<=M.end+1);
+  const xScale={type:'linear',min:M.s0,max:M.end+1,grid:{display:false},border,
+    afterBuildTicks:a=>{a.ticks=ticksX.map(v=>({value:v}))},
+    ticks:{autoSkip:false,maxRotation:0,callback:v=>{const k=monthKey(v);return mLabel(k)}}};
+  const legend={position:'top',align:'end',labels:{boxWidth:10,boxHeight:10,usePointStyle:true,padding:14}};
+  const common={responsive:true,maintainAspectRatio:false,animation:printing?false:{duration:250},interaction:{mode:'nearest',axis:'x',intersect:false},
+    plugins:{legend,tooltip:{backgroundColor:'#1E293B',padding:10,titleFont:{weight:'600'},callbacks:{title:it=>dLabel(Math.round(it[0].parsed.x)-1)}}}};
+  /* เส้นวันนี้ + ช่องว่างแผน/จริง */
+  const cutPlugin=(gapFn)=>({id:'cut',afterDatasetsDraw(c){
+    const x=c.scales.x.getPixelForValue(M.cut+1),a=c.chartArea,g=c.ctx;if(x<a.left||x>a.right)return;
+    g.save();g.strokeStyle='#D97706';g.setLineDash([4,4]);g.lineWidth=1.2;g.beginPath();g.moveTo(x,a.top);g.lineTo(x,a.bottom);g.stroke();g.setLineDash([]);
+    g.fillStyle='#B45309';g.font='600 11.5px Sarabun';g.textAlign='left';g.fillText('วันนี้ '+dLabel(M.cut),x+6,a.top+12);
+    const gp=gapFn&&gapFn();
+    if(gp){const y1=c.scales.y.getPixelForValue(gp.hi),y2=c.scales.y.getPixelForValue(gp.lo);
+      g.strokeStyle=gp.color;g.lineWidth=2;g.beginPath();g.moveTo(x-5,y1);g.lineTo(x+5,y1);g.moveTo(x,y1);g.lineTo(x,y2);g.moveTo(x-5,y2);g.lineTo(x+5,y2);g.stroke();
+      g.fillStyle=gp.color;g.font='700 12.5px Sarabun';g.fillText(gp.text,x+9,(y1+y2)/2+4)}
+    g.restore()}});
+  const H=health(M.actualNow-M.planNow);
+  const planPts=[{x:M.s0,y:0},...M.months.filter(k=>monthEnd(k)>=M.s0).map(k=>({x:Math.min(monthEnd(k),M.end)+1,y:M.planAt(monthEnd(k))}))];
+  const actPts=[{x:M.s0,y:0}];
+  M.months.forEach((k,i)=>{if(M.actual[i]==null||monthEnd(k)<M.s0)return;actPts.push({x:Math.min(monthEnd(k),M.cut)+1,y:M.actual[i]})});
+  const sameBase=M.months.every(k=>Math.abs((M.baseM(k)??0)-M.planAt(monthEnd(k)))<0.05);
+  const basePts=sameBase?[]:[{x:M.s0,y:0},...M.months.filter(k=>monthEnd(k)>=M.s0).map(k=>({x:Math.min(monthEnd(k),M.end)+1,y:M.baseM(k)}))];
+  const ln=(label,data,color,extra={})=>({type:'line',label,data,borderColor:color,backgroundColor:color,borderWidth:2,pointRadius:0,pointHoverRadius:5,tension:.25,...extra});
+  const d=M.actualNow-M.planNow;
+  make('chProg',{plugins:[cutPlugin(()=>Math.abs(d)<0.5?null:{hi:Math.max(M.planNow,M.actualNow),lo:Math.min(M.planNow,M.actualNow),color:d<0?H.c==='#fbb315'?'#B07800':'#C62828':'#0B6B1C',text:(d<0?'ช้ากว่าแผน ':'เร็วกว่าแผน ')+Math.abs(d).toFixed(1)+'%'})],
+    data:{datasets:[
+      ...(sameBase?[]:[ln('Baseline',basePts,'#9C9C9C',{borderDash:[5,4],borderWidth:1.5})]),
+      ln('แผน (Plan)',planPts,'#8A94A3',{borderDash:[6,4],fill:{target:'origin'},backgroundColor:'rgba(138,148,163,.10)'}),
+      ln('ทำได้จริง (Actual)',actPts,'#1757ac',{borderWidth:3,pointRadius:4,pointBackgroundColor:'#fff',pointBorderWidth:2,fill:{target:'origin'},backgroundColor:'rgba(37,125,224,.14)'})]},
+    options:{...common,plugins:{...common.plugins,tooltip:{...common.plugins.tooltip,callbacks:{...common.plugins.tooltip.callbacks,label:c=>` ${c.dataset.label}: ${c.parsed.y.toFixed(1)}%`}}},
+      scales:{x:xScale,y:{min:0,max:100,grid,border:{display:false},ticks:{stepSize:25,callback:v=>v+'%'}}}}});
+  const fcPts=[{x:M.s0,y:0},...M.fc.filter(r=>monthEnd(r.k)>=M.s0).map(r=>({x:Math.min(monthEnd(r.k),M.end)+1,y:r.netAcc}))];
+  const cashPts=[{x:M.s0,y:0},...M.cash.filter(c=>c.acc!=null&&monthEnd(c.k)>=M.s0).map(c=>({x:Math.min(monthEnd(c.k),M.cut)+1,y:c.acc}))];
+  make('chCash',{plugins:[cutPlugin()],data:{datasets:[
+      ln('Forecast สะสม',fcPts,'#8A94A3',{borderDash:[6,4],fill:{target:'origin'},backgroundColor:'rgba(138,148,163,.10)',stepped:false}),
+      ln('จ่ายจริงสะสม',cashPts,'#1757ac',{borderWidth:3,pointRadius:4,pointBackgroundColor:'#fff',pointBorderWidth:2})]},
+    options:{...common,plugins:{...common.plugins,tooltip:{...common.plugins.tooltip,callbacks:{...common.plugins.tooltip.callbacks,label:c=>` ${c.dataset.label}: ${fmt(c.parsed.y)} บาท`}}},
+      scales:{x:xScale,y:{beginAtZero:true,grid,border:{display:false},ticks:{callback:v=>compact(v)},title:{display:true,text:'บาท '+(S.vatOn?'(รวม VAT)':'(ไม่รวม VAT)')}}}}});
+}
+
+/* ============ แท็บ 2: Master Schedule ============ */
+const COLS=[['wbs','WBS',56],['name','ชื่อกิจกรรม',224],['dur','วัน',42],['es','วันเริ่ม',76],['ef','วันจบ',66],['tf','Float',50],['pct','% Complete',74],['owner','ผู้รับผิดชอบ',150],['pred','Predecessors',130],['budget','งบประมาณ (บาท)',100],['plan','% Plan',54],['st','สถานะ',96],['del','',30]];
+function statusOf(r){
+  if(r.t.pct>=100)return ['เสร็จแล้ว','b-ok'];
+  if(M.cut<r.es&&!r.t.pct)return ['ยังไม่เริ่ม','b-gray'];
+  if(r.t.pct+0.5<r.planPct)return ['ล่าช้า','b-bad'];
+  return r.t.pct>r.planPct+0.5?['เร็วกว่าแผน','b-ok']:['ตามแผน','b-vat'];
+}
+function timeline(){
+  const cols=[];
+  if(S.view==='week'){
+    const w=printing?16:38;
+    const mon=M.s0-((M.s0+3)%7);
+    for(let d=mon,i=1;d<=monthEnd(M.months[M.months.length-1])&&i<600;d+=7,i++)cols.push({a:d,b:d+6,top:'W'+i,sub:printing?'':dLabel(d).replace(/ \d\d$/,'')});
+    return {cols,w,x:d=>(d-mon)/7*w};
+  }
+  const w=printing?58:Math.max(86,Math.floor((Math.min(window.innerWidth,1920)-32-S.leftW-52)/M.months.length));
+  M.months.forEach((k,i)=>cols.push({a:monthStart(k),b:monthEnd(k),k,top:'M'+(i+1),sub:mLabel(k)}));
+  return {cols,w,x:d=>{const k=monthKey(d);let i=M.months.indexOf(k);
+    if(i<0)return d<monthStart(M.months[0])?0:cols.length*w;
+    return (i+(d-monthStart(k))/(monthEnd(k)-monthStart(k)+1))*w}};
+}
+/* ค่าสะสมรายเดือน -> ค่า ณ วันใด ๆ (ใช้กับมุมมองสัปดาห์) */
+function interp(d,valueOfMonth){
+  const k=monthKey(d), cur=valueOfMonth(k);
+  if(cur==null)return null;
+  const prev=k>M.months[0]?valueOfMonth(addMonth(k,-1))??0:0;
+  const from=k===monthKey(M.s0)?M.s0:monthStart(k), to=monthEnd(k);
+  return prev+(cur-prev)*clamp((d-from+1)/(to-from+1),0,1);
+}
+const actualOfMonth=k=>{const i=M.months.indexOf(k);return i<0?null:M.actual[i]};
+function colValues(tl){
+  return tl.cols.map(c=>{
+    const mk=c.k||monthKey(Math.min(c.b,monthEnd(M.months[M.months.length-1])));
+    const cash=M.cash.find(x=>x.k===mk);
+    let act=null;
+    if(c.k)act=actualOfMonth(c.k);
+    else if(c.a<=M.cut){const d=Math.min(c.b,M.cut);act=d===M.cut?M.actualNow:interp(d,actualOfMonth)}
+    const b=S.baseline;
+    const weekBase=()=>b.days?(c.b<b.from?0:b.days[Math.min(c.b-b.from,b.days.length-1)]):interp(c.b,M.baseM);
+    return {base:c.k?M.baseM(c.k):weekBase(),plan:M.planAt(c.b),act,fc:M.forecastAcc(c.b),cash:cash?cash.acc:null};
+  });
+}
+const PAGE_ROWS=24;
+function viewGantt(page){
+  const L=printing?{...S.layers,scurve:false}:S.layers, tl=timeline(), W=Math.ceil(tl.cols.length*tl.w), RH=printing?24:30;
+  const rows=[];
+  PKGS.forEach(g=>{
+    const ts=M.rows.filter(r=>r.t.pkg===g.id&&(!L.crit||r.crit));
+    if(!ts.length&&(L.crit||printing))return;
+    const all=M.rows.filter(r=>r.t.pkg===g.id), w=all.reduce((a,r)=>a+r.dur,0);
+    rows.push({group:g,es:all.length?Math.min(...all.map(r=>r.es)):M.s0,ef:all.length?Math.max(...all.map(r=>r.ef)):M.s0,pct:w?all.reduce((a,r)=>a+r.dur*r.t.pct,0)/w:0});
+    if(!S.collapsed[g.id]||printing)rows.push(...ts);
+  });
+  if(printing&&page===undefined){
+    const n=Math.ceil(rows.length/PAGE_ROWS)+(S.layers.bottom?1:0);
+    return Array.from({length:n},(_,i)=>`<div class="g-page">${viewGantt(i)}</div>`).join('');
+  }
+  const bottomOnly=printing&&page*PAGE_ROWS>=rows.length, showBottom=L.bottom&&(!printing||bottomOnly);
+  if(printing)rows.splice(0,rows.length,...rows.slice(page*PAGE_ROWS,(page+1)*PAGE_ROWS));
+  const H=rows.length*RH, CH=Math.min(H,540);
+  const vals=colValues(tl);
+  const cols=COLS.filter(c=>!printing||!['pred','plan','st','del','owner','budget'].includes(c[0]));
+  const leftTotal=cols.reduce((a,c)=>a+c[2],0);
+  const cell=(c,r)=>{
+    if(r.group){
+      const g=r.group;
+      switch(c){
+        case 'wbs':return `<button data-act="collapse" data-v="${g.id}" aria-expanded="${!S.collapsed[g.id]}" style="border:0;background:none;cursor:pointer;font-weight:700;color:var(--navy)">${S.collapsed[g.id]?'▸':'▾'} ${g.id}</button>`;
+        case 'name':return `<b title="${esc(g.name)}" style="color:var(--navy);overflow:hidden;text-overflow:ellipsis">${esc(g.name)}</b>${printing?'':`<button class="btn" data-act="addTask" data-v="${esc(g.id)}" style="margin-left:auto;padding:0 7px;font-size:11px" title="เพิ่มกิจกรรมในกลุ่ม ${esc(g.id)}">+ งาน</button>`}`;
+        case 'dur':return `<b style="width:100%" class="num">${r.ef-r.es+1}</b>`;
+        case 'es':return `<b>${dLabel(r.es)}</b>`;
+        case 'ef':return `<b>${dLabel(r.ef)}</b>`;
+        case 'pct':return `<b style="width:100%" class="num">${pct(r.pct,0)}</b>`;
+        default:return '';
+      }
+    }
+    const t=r.t, i=S.tasks.indexOf(t), k=f=>`t.${i}.${f}`;
+    switch(c){
+      case 'wbs':return `<button data-act="info" data-i="${i}" title="แก้ไขข้อมูลกิจกรรม" style="border:0;background:none;cursor:pointer;padding:0;font-weight:700;white-space:nowrap;color:${r.crit?'var(--rose)':'var(--navy)'}">${esc(t.id)}${printing?'':' <span style="color:var(--blue)">✎</span>'}</button>`;
+      case 'name':return `<input class="edit" data-k="${k('name')}" value="${esc(t.name)}" title="${esc(t.name)}" aria-label="ชื่อกิจกรรม ${esc(t.id)}">`;
+      case 'owner':return `<input class="edit" data-k="${k('owner')}" value="${esc(t.owner)}" title="${esc(t.owner)}" aria-label="ผู้รับผิดชอบ ${esc(t.id)}">`;
+      case 'pred':return `<input class="edit" data-k="${k('pred')}" value="${esc(t.pred)}" title="ลำดับก่อนหน้าใน Excel: ${esc(t.refPred||'-')}" aria-label="Predecessors ${esc(t.id)}">`;
+      case 'dur':return `<input class="edit num" data-k="${k('dur')}" value="${t.dur}" inputmode="numeric" aria-label="จำนวนวัน ${esc(t.id)}">`;
+      case 'es':return printing?dLabel(r.es):`<input class="edit" data-k="${k('fix')}" value="${shortDate(r.es)}" title="${t.fix?'วันที่กำหนดเอง (ลบให้ว่างเพื่อคำนวณจาก Predecessors)':'คำนวณจาก Predecessors'}" style="${t.fix?'':'background:#fff;border-style:dashed'}" aria-label="วันเริ่ม ${esc(t.id)}">`;
+      case 'ef':return dLabel(r.ef);
+      case 'tf':return `<span class="badge ${r.tf<=0?'b-bad':r.tf>=14?'b-ok':'b-gray'}">${r.tf>0?'+':''}${r.tf}d</span>`;
+      case 'budget':return `<input class="edit num" data-k="${k('budget')}" value="${t.budget?fmt(t.budget):''}" placeholder="–" inputmode="numeric" aria-label="งบ ${esc(t.id)}">`;
+      case 'plan':return `<span style="width:100%" class="num">${pct(r.planPct,0)}</span>`;
+      case 'pct':return `<input class="edit num" data-k="${k('pct')}" value="${+t.pct}" inputmode="decimal" aria-label="% Complete ${esc(t.id)}">`;
+      case 'st':{const [s,cl]=statusOf(r);return `<span class="badge ${cl}">${s}</span>${r.conflict?'<span title="เริ่มก่อนงานก่อนหน้าจบ"> ⚠</span>':''}`}
+      case 'del':return `<button class="btn danger" style="padding:2px;border:0" data-act="delTask" data-i="${i}" title="ลบกิจกรรม" aria-label="ลบ ${esc(t.id)}"><i data-lucide="trash-2"></i></button>`;
+    }
+  };
+  const bl=(label,color,act)=>`<div class="g-blabel ${act?'clickable':''}" ${act?'data-act="monthly" tabindex="0"':''}><span style="width:14px;height:3px;background:${color}"></span>${label}</div>`;
+  const left=`<div class="g-left" id="gLeft" style="width:${printing?leftTotal:S.leftW}px"><div style="width:${leftTotal}px">
+    <div class="g-head">${cols.map(c=>`<div style="width:${c[2]}px">${c[1]}</div>`).join('')}</div>
+    ${rows.map(r=>`<div class="g-row" style="${r.group?'background:#F1F5F9':''}">${cols.map(c=>`<div style="width:${c[2]}px">${cell(c[0],r)}</div>`).join('')}</div>`).join('')}
+    ${showBottom?`<div style="position:sticky;left:0;width:${printing?leftTotal:S.leftW}px">
+      ${bl(S.view==='week'?'Project Week':'Project Month','var(--navy)')}
+      ${bl('% Baseline (ACC)','var(--slate)',true)}${bl('% Plan (ACC)','var(--blue)')}${bl('% Actual (ACC)','var(--teal)',true)}
+      ${bl('Forecast (ACC) '+vatBadge(),'var(--amber)')}${bl('Cash Flow (ACC) '+vatBadge(),'var(--teal)')}</div>`:''}
+  </div></div>`;
+
+  /* ---- SVG: ฤดูฝน, แถบ Gantt, ลูกศร, S-Curve ---- */
+  let rain='', grid='';
+  for(let y=+isoOf(M.s0).slice(0,4)-1;y<=+isoOf(M.end).slice(0,4)+1;y++){
+    const a=clamp(tl.x(dayNum(y+'-05-01')),0,W), b=clamp(tl.x(dayNum(y+'-11-01')),0,W);
+    if(b>a)rain+=`<rect x="${a}" y="0" width="${b-a}" height="${H}" fill="#0EA5E9" opacity=".07"/><text x="${a+4}" y="11" font-size="10" fill="#0369A1" opacity=".7">ฤดูฝน</text>`;
+  }
+  tl.cols.forEach((c,i)=>grid+=`<line x1="${(i+1)*tl.w}" y1="0" x2="${(i+1)*tl.w}" y2="${H}" stroke="#EEF2F7"/>`);
+  rows.forEach((r,i)=>grid+=`<line x1="0" y1="${(i+1)*RH-.5}" x2="${W}" y2="${(i+1)*RH-.5}" stroke="#E2E8F0"/>`);
+  const pos={};
+  const bars=rows.map((r,i)=>{
+    const x1=tl.x(r.es), x2=Math.max(x1+3,tl.x(r.ef+1)), y=i*RH+8;
+    if(r.group)return `<g><title>${esc(r.group.name)}\n${dLabel(r.es)} – ${dLabel(r.ef)} · ${pct(r.pct,0)}</title><rect x="${x1}" y="${y+3}" width="${x2-x1}" height="7" rx="2" fill="#94A3B8"/><rect x="${x1}" y="${y+10}" width="${(x2-x1)*r.pct/100}" height="3" fill="#14917F"/></g>`;
+    pos[r.t.id]={x1,x2,y:y+7,r};
+    const st=ST[bucket(r)], color=st.tint;
+    const mile=[S.golive,S.hotel].includes(r.t.id);
+    return `<g><title>${esc(r.t.id)} ${esc(r.t.name)}\n${dLabel(r.es)} – ${dLabel(r.ef)} (${r.dur} วัน) TF ${r.tf}d · ${r.t.pct}%</title>
+      ${mile?`<path d="M${x1+3},${y-1}l8,8l-8,8l-8,-8z" fill="#D97706"/>`:`<rect x="${x1}" y="${y}" width="${x2-x1}" height="14" rx="4" fill="${color}" ${r.crit?'stroke="#7F1D1D" stroke-width="1.6"':'stroke="'+st.c+'" stroke-opacity=".55"'}/>`}
+      ${r.t.pct>0&&!mile?`<rect x="${x1+1}" y="${y+4}" width="${Math.max(0,(x2-x1-2)*r.t.pct/100)}" height="6" rx="3" fill="${st.c}"/>`:''}
+      ${r.tf>0?`<line x1="${x2}" y1="${y+7}" x2="${tl.x(r.lf+1)}" y2="${y+7}" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="2 3"/>`:''}</g>`;
+  }).join('');
+  let arrows='';
+  if(L.arrows)rows.forEach(r=>r.links?.forEach(l=>{
+    const p=pos[l.id], q=pos[r.t.id];if(!p||!q)return;
+    const pr=p.r;
+    const tight=l.type==='SS'?r.es===pr.es+l.lag:l.type==='FF'?r.ef===pr.ef+l.lag:r.es===pr.ef+1+l.lag;
+    const red=pr.crit&&r.crit&&tight;
+    let d;
+    if(l.type==='SS'){const x=Math.min(p.x1,q.x1)-8;d=`M${p.x1},${p.y}H${x}V${q.y}H${q.x1}`}
+    else if(l.type==='FF'){const x=Math.max(p.x2,q.x2)+8;d=`M${p.x2},${p.y}H${x}V${q.y}H${q.x2}`}
+    else if(q.x1>=p.x2+8)d=`M${p.x2},${p.y}H${p.x2+5}V${q.y}H${q.x1}`;
+    else{const mid=q.y>p.y?q.y-RH/2:q.y+RH/2;d=`M${p.x2},${p.y}H${p.x2+5}V${mid}H${q.x1-8}V${q.y}H${q.x1}`}
+    arrows+=`<path d="${d}" fill="none" stroke="${red?'#D9485F':'#B8C3D2'}" stroke-width="${red?1.6:1}" opacity="${red?.9:.45}" marker-end="url(#${red?'ar':'ag'})"/>`;
+  }));
+  const yOf=v=>CH-6-(CH-18)*clamp(v,0,100)/100;
+  let curves='';
+  if(L.scurve&&H>0){
+    const path=(get,color,dash,untilCut)=>{
+      const pts=[[tl.x(M.s0),yOf(0)]];
+      tl.cols.forEach((c,i)=>{
+        const v=get(vals[i]);if(v==null||c.b<M.s0)return;
+        pts.push([untilCut&&c.b>M.cut?tl.x(M.cut+1):tl.x(c.b+1),yOf(v)]);
+      });
+      return `<polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="${color}" stroke-width="2.5" ${dash?'stroke-dasharray="7 5"':''} opacity=".9"/>`+
+        pts.slice(1).map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="2.6" fill="#fff" stroke="${color}" stroke-width="1.6"/>`).join('');
+    };
+    curves=path(v=>v.plan,'#4C7BD9')+path(v=>v.base,'#64748B',true)+path(v=>v.act,'#0D9488',false,true);
+  }
+  const cx=tl.x(M.cut+1);
+  const svg=`<svg width="${W}" height="${H}" style="display:block">
+    <defs>${[['ar','#D9485F'],['ag','#B8C3D2']].map(([id,c])=>`<marker id="${id}" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0L8,4L0,8z" fill="${c}"/></marker>`).join('')}</defs>
+    ${rain}${grid}${arrows}${bars}<g style="pointer-events:none">${curves}</g>
+    <line x1="${cx}" y1="0" x2="${cx}" y2="${H}" stroke="#D97706" stroke-width="1.5" stroke-dasharray="4 4" opacity=".8"><title>Cut-Off ${dLabel(M.cut)}</title></line></svg>`;
+
+  const brow=(fn,style,act)=>`<div class="g-brow ${act?'clickable':''}" ${act?'data-act="monthly"':''} style="${style||''}">${vals.map((v,i)=>`<div style="width:${tl.w}px">${fn(v,i)}</div>`).join('')}</div>`;
+  const pv=v=>v==null?'–':pct(v,S.view==='week'?0:1);
+  const mv=v=>v==null?'–':`<span title="${fmt(v)} บาท">${S.view==='week'||printing?compact(v):fmt(v)}</span>`;
+  const right=`<div class="g-right" id="gRight"><div style="width:${W}px">
+    <div class="g-head">${tl.cols.map(c=>`<div style="width:${tl.w}px;align-items:center;padding:0"><b>${c.top}</b><span style="opacity:.75;font-size:10px">${c.sub}</span></div>`).join('')}</div>
+    ${svg}
+    ${showBottom?brow((v,i)=>`<b style="width:100%;text-align:center">${tl.cols[i].top}${S.view==='month'?(printing?'':' '+tl.cols[i].sub):''}</b>`,'background:#F1F5F9')+
+      brow(v=>pv(v.base),'color:var(--slate)',true)+brow(v=>pv(v.plan),'color:var(--blue)')+brow(v=>pv(v.act),'color:var(--teal);background:#F0FDFA',true)+
+      brow(v=>mv(v.fc),'color:#B45309;background:var(--amber-bg)')+brow(v=>mv(v.cash),'color:#0F766E;background:var(--teal-bg)'):''}
+  </div></div>`;
+  const axis=L.scurve?`<div class="g-axis"><div style="height:46px;background:var(--navy);color:#fff;font-size:10.5px;display:flex;align-items:center;justify-content:center">% สะสม</div><div style="position:relative;height:${H}px">${H?[0,25,50,75,100].map(v=>`<span style="position:absolute;right:4px;top:${yOf(v)-8}px;font-size:10px;color:var(--sub)">${v}%</span>`).join(''):''}</div></div>`:'';
+
+  const tog=(k,label)=>`<button class="btn ${L[k]?'on':''}" data-act="layer" data-v="${k}" aria-pressed="${L[k]}">${L[k]?'✓ ':''}${label}</button>`;
+  return `<div class="card no-print" style="padding:10px 12px;margin-bottom:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+    <div class="seg"><button data-act="view" data-v="month" class="${S.view==='month'?'on':''}">Month</button><button data-act="view" data-v="week" class="${S.view==='week'?'on':''}">Week</button></div>
+    ${tog('scurve','ซ้อนกราฟ S-Curve')}${tog('arrows','เส้นลูกศร Dependency')}${tog('bottom','แสดง Bottom 6-Row Table')}${tog('crit','กรองเฉพาะ Critical Path')}
+    <label style="display:flex;gap:6px;align-items:center">Cut-Off Date <input type="date" class="edit" data-k="cutoff" value="${S.cutoff}"></label>
+    <label style="display:flex;gap:6px;align-items:center">วันเริ่มโครงการ <input type="date" class="edit" data-k="start" value="${isoOf(M.s0)}"></label>
+    <button class="btn" data-act="lock"><i data-lucide="lock"></i>Set / Lock Baseline</button>
+    <button class="btn" data-act="monthly"><i data-lucide="pencil"></i>แก้ไข Baseline &amp; Actual รายเดือน</button>
+    <button class="btn pri" data-act="addTask"><i data-lucide="plus"></i>เพิ่มกิจกรรมใหม่</button>
+    <label style="display:flex;gap:6px;align-items:center">สายวิกฤต <select class="edit" data-k="critMode">${opt([['excel','ตามคอลัมน์ Critical ใน Excel'],['cpm','คำนวณจาก Float (TF ≤ 0)']],S.critMode)}</select></label>
+    ${vatSeg()}
+  </div>
+  <div style="display:${printing&&page?'none':'flex'};flex-wrap:wrap;gap:14px;margin:0 2px 8px;font-size:12px;color:var(--sub)">
+    ${ST_ORDER.map(x=>`<span><b style="color:${ST[x].c}">■</b> ${x}</span>`).join('')}<span><b style="color:#7F1D1D">▢</b> กรอบแดงเข้ม = ${S.critMode==='cpm'?'Critical (TF ≤ 0)':'Critical (ตาม Excel)'}</span><span><b style="color:var(--amber)">◆</b> Milestone</span><span>ช่องวันเริ่มขอบประ = คำนวณจาก Predecessors</span><span>แถบอ่อน = ช่วงเวลา · แถบเข้มด้านใน = % ทำได้จริง</span><span>┅ Baseline (ล็อก: ${esc(S.baseline.date)})</span><span><b style="color:var(--amber)">┆</b> Cut-Off ${dLabel(M.cut)}</span><span>┄ Float</span></div>
+  <div class="card long gantt" id="ganttBox">${left}<div class="g-split" id="gSplit" title="ลากเพื่อปรับความกว้างตาราง"></div>${right}${axis}</div>`;
+}
+
+/* ============ แท็บ 3: Forecast Worksheet ============ */
+function viewFc(){
+  const w0=printing?250:300, w1=100, wm=printing?76:Math.max(90,Math.floor((Math.min(window.innerWidth,1920)-50-400)/M.months.length)), W=w0+w1+wm*M.months.length, vf=S.vatOn?1+S.vat/100:1;
+  const tasksSum=M.budget, actualTotal=M.cash.reduce((a,c)=>a+c.val,0), netTotal=M.fc.reduce((a,r)=>a+r.net,0);
+  const stat=(l,v,extra='')=>`<div class="card keep" style="padding:10px 14px"><div style="font-size:12px;color:var(--sub)">${l}</div><div class="font-head num" style="text-align:left;font-size:19px;font-weight:600;color:var(--navy)">${v}</div>${extra}</div>`;
+  const row=(label,fn,total,cls='')=>`<tr class="sum ${cls}"><td title="${label}">${label}</td><td>${total}</td>${M.months.map((k,i)=>`<td>${fn(i,k)}</td>`).join('')}</tr>`;
+  const taskRows=M.rows.map(r=>{
+    let prev=0;
+    return `<tr><td title="${esc(r.t.name)}"><b style="color:${r.crit?'var(--rose)':'var(--navy)'}">${esc(r.t.id)}</b> ${esc(r.t.name)}</td><td>${r.t.budget?fmt(r.t.budget):'–'}</td>${M.months.map(k=>{
+      const f=clamp((monthEnd(k)-r.es+1)/r.dur,0,1), part=f-prev;prev=f;
+      return part>1e-9?`<td style="background:rgba(76,123,217,${0.04+part*0.16})" title="${fmt(r.t.budget*part)} บาท (ไม่รวม VAT)">${pct(part*100)}</td>`:'<td></td>';
+    }).join('')}</tr>`;
+  }).join('');
+  const bodyH=Math.min(M.rows.length+1,14)*32;
+  let overlay='';
+  if(S.fcCurve){
+    const y=v=>bodyH-6-(bodyH-16)*clamp(v,0,100)/100;
+    const line=(arr,color,dash)=>{
+      const pts=[];arr.forEach((v,i)=>{if(v!=null)pts.push([(i+.5)*wm,y(v),v])});
+      return `<polyline points="${pts.map(p=>p[0]+','+p[1]).join(' ')}" fill="none" stroke="${color}" stroke-width="2.5" ${dash?'stroke-dasharray="7 5"':''}/>`+pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="3" fill="#fff" stroke="${color}" stroke-width="2"/>`).join('');
+    };
+    overlay=`<svg id="fcSvg" width="${wm*M.months.length}" height="${bodyH}" style="position:absolute;left:${w0+w1}px;top:44px;pointer-events:none;z-index:2;opacity:.85">
+      ${line(M.fc.map(r=>r.progAcc),'#D97706')}${line(M.months.map(M.baseM),'#64748B',true)}${line(M.actual,'#0D9488')}</svg>`;
+  }
+  return `<div class="card no-print" style="padding:10px 12px;margin-bottom:12px;display:flex;flex-wrap:wrap;gap:10px;align-items:center">
+    <button class="btn ${S.fcCurve?'on':''}" data-act="fcCurve" aria-pressed="${S.fcCurve}">${S.fcCurve?'✓ ':''}S-Curve Overlay</button>
+    <label>OP % ${inp('op',(+S.op).toFixed(2),'style="width:70px" inputmode="decimal"')}</label>
+    <label>VAT % ${inp('vat',(+S.vat).toFixed(2),'style="width:70px" inputmode="decimal"')}</label>
+    <label>Prelim (บาท) ${inp('prelim',fmt(S.prelim),'style="width:110px" inputmode="numeric"')}</label>
+    <label>VO (บาท) ${inp('vo',fmt(S.vo),'style="width:110px" inputmode="numeric"')}</label>
+    ${vatSeg()}
+    <button class="btn" data-act="sync"><i data-lucide="refresh-cw"></i>Sync from Payments</button>
+    <button class="btn" data-act="expFc"><i data-lucide="download"></i>Export Worksheet CSV</button>
+  </div>
+  <div class="grid grid-cols-2 md:grid-cols-5 print:grid-cols-5 gap-3" style="margin-bottom:12px">
+    ${stat('งบรายกิจกรรมที่ระบุแล้ว',fmt(tasksSum),`<span style="font-size:12px;color:var(--sub)">จากงบโครงการ ${fmt(S.total)}</span>`)}${stat('Prelim (Excl. VAT)',fmt(S.prelim))}${stat('Contract + VO (Excl. VAT)',fmt(S.total+S.vo))}
+    ${stat('Net Forecast',fmt(netTotal),vatBadge())}${stat('Actual Cash Flow',fmt(actualTotal),vatBadge())}
+  </div>
+  <div style="display:flex;gap:14px;font-size:12px;color:var(--sub);margin:0 2px 6px;flex-wrap:wrap"><span>เส้นบนตาราง (0–100%):</span><span>┅ Baseline</span><span><b style="color:var(--amber)">●</b> Forecast Progress</span><span><b style="color:var(--teal)">●</b> Actual Progress</span><span>ตัวเลขรายกิจกรรม = สัดส่วนงานในเดือนนั้น</span></div>
+  <div class="card long"><div class="fc-wrap" id="fcWrap">
+    <table class="fc" style="width:${W}px"><colgroup><col style="width:${w0}px"><col style="width:${w1}px">${M.months.map(()=>`<col style="width:${wm}px">`).join('')}</colgroup>
+    <thead><tr><th>กิจกรรม / รายการ</th><th>รวม (บาท)</th>${M.months.map((k,i)=>`<th>M${i+1}<br>${mLabel(k)}</th>`).join('')}</tr></thead>
+    <tbody>${taskRows}
+      <tr class="sum"><td>PRELIM (Site Overhead / Editable Weights)</td><td>${fmt(S.prelim)}</td>${M.months.map(k=>{
+        const inRange=k>=monthKey(M.s0)&&k<=monthKey(M.end);
+        return inRange?`<td title="สัดส่วน ${fmt(M.prelimMonth(k))} บาท"><input class="edit" data-k="pw.${k}" value="${S.prelimW[k]??1}" aria-label="น้ำหนัก Prelim ${mLabel(k)}" inputmode="decimal"></td>`:'<td></td>';}).join('')}</tr>
+      ${row('FORECAST PROGRESS (%) · ตามวัน',i=>pct(M.fc[i].prog),'100%')}
+      ${row('ACC. FORECAST PROGRESS (%)',i=>pct(M.fc[i].progAcc),'')}
+      ${row('TASK + PRELIM FORECAST (THB)',i=>fmt(M.fc[i].base),fmt(M.budget+S.prelim))}
+      ${row(S.vatOn?'ADJUSTMENT (OP + VAT)':'ADJUSTMENT (OP)',i=>fmt(M.fc[i].adj),fmt(M.fc.reduce((a,r)=>a+r.adj,0)))}
+      ${row('NET FORECAST (THB) '+(S.vatOn?'· รวม VAT':'· ไม่รวม VAT'),i=>fmt(M.fc[i].net),fmt(netTotal),'fcst')}
+      ${row('ACC. NET FORECAST (THB)',i=>fmt(M.fc[i].netAcc),fmt(netTotal),'fcst')}
+      ${row('CASH FLOW: ACTUAL (THB - Editable)',(i,k)=>{const c=M.cash[i];return printing?fmt(c.val):`<input class="edit" data-k="cash.${k}" value="${fmt(c.val)}" inputmode="numeric" title="${c.manual?'ค่าที่พิมพ์เอง':'ดึงจาก Payment Tracker'}" style="${c.manual?'font-weight:700;border-color:var(--amber)':''}" aria-label="Cash Flow จริง ${mLabel(k)}">`},fmt(actualTotal),'act')}
+      ${row('CASH FLOW: ACTUAL (ACC.)',i=>M.cash[i].acc==null?'–':fmt(M.cash[i].acc),fmt(actualTotal),'act')}
+    </tbody></table>${overlay}</div></div>
+  <p style="font-size:12px;color:var(--sub)">VAT ${S.vatOn?`รวมอยู่ในแถว Net/Cash Flow (×${vf.toFixed(2)})`:'ถูกตัดออกจากแถว Net/Cash Flow'} · ช่อง Cash Flow ขอบส้ม = ค่าที่พิมพ์ทับ กด Sync from Payments เพื่อกลับไปใช้ยอดจาก IPC · ลบตัวเลขในช่องให้ว่างเพื่อล้างค่าเฉพาะเดือน</p>`;
+}
+
+/* ============ แท็บ 4: Payment Tracker ============ */
+function viewPay(){
+  const pk=pkgSummary(), v=S.vatOn, f=v?1+S.vat/100:1;
+  const contract=(S.total+S.vo)*f, paid=pk.reduce((a,p)=>a+(v?p.paidInc:p.paidEx),0), held=pk.reduce((a,p)=>a+p.held,0);
+  const stat=(l,val,sub,color)=>`<div class="card keep" style="padding:12px 16px;border-top:3px solid ${color}"><div style="font-size:12.5px;color:var(--sub)">${l}</div><div class="font-head" style="font-size:23px;font-weight:700;color:var(--navy)">${fmt(val)}</div><div style="font-size:12px;color:var(--sub)">${sub}</div></div>`;
+  const list=S.payments.slice().sort((a,b)=>a.month.localeCompare(b.month)||a.pkg.localeCompare(b.pkg)||a.no-b.no).map(ipc);
+  return `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 print:grid-cols-4 gap-4">
+    ${stat('ยอดสัญญารวม (+VO)',contract,vatBadge(),'var(--navy)')}${stat('ยอดจ่ายแล้วสะสม',paid,vatBadge(),'var(--teal)')}
+    ${stat('ยอดคงเหลือต้องจ่าย',contract-paid,vatBadge()+' รวมเงินประกันที่รอคืน','var(--amber)')}${stat('Retention Held สะสม',held,'จากงวดที่จ่ายแล้ว (ฐานไม่รวม VAT)','var(--slate)')}</div>
+  <div class="card long" style="margin-top:16px"><div class="card-h" style="padding-bottom:10px"><h3>Payment Certificates (IPC)</h3><button class="btn pri no-print" data-act="ipcForm"><i data-lucide="plus"></i>New IPC</button></div>
+  <div class="scroll-x" style="overflow-x:auto"><table class="grid-t"><thead><tr><th>เลขที่เอกสาร</th><th>กลุ่มงาน</th><th>งวดที่</th><th>เดือนที่จ่าย</th><th class="num">มูลค่างาน (Excl.)</th><th class="num">หักคืน Advance</th><th class="num">หัก Retention</th><th class="num">สุทธิไม่รวม VAT</th><th class="num">VAT</th><th class="num">สุทธิรวม VAT</th><th>สถานะ</th><th class="no-print">จัดการ</th></tr></thead>
+  <tbody>${list.length?list.map(p=>`<tr><td><b>${esc(p.doc)}</b></td><td>${p.pkg}</td><td>${p.type==='advance'?'<span class="badge b-vat">Advance</span>':p.no}</td><td>${mLabel(p.month)}</td><td class="num">${fmt(p.value)}</td>
+    <td class="num">${fmt(p.advDed)}<br><small style="color:var(--sub)">${p.type==='advance'?0:p.advPct}%</small></td><td class="num">${fmt(p.retDed)}<br><small style="color:var(--sub)">${p.type==='advance'?0:p.retPct}%</small></td>
+    <td class="num">${fmt(p.net)}</td><td class="num">${fmt(p.vatAmt)}<br><small style="color:var(--sub)">${p.vat}%</small></td><td class="num"><b>${fmt(p.gross)}</b></td>
+    <td><select class="edit" data-k="pst.${p.uid}" aria-label="สถานะ ${esc(p.doc)}">${opt(PAY_STATUS,p.status)}</select></td>
+    <td class="no-print" style="white-space:nowrap"><button class="btn" data-act="ipcForm" data-v="${p.uid}" title="แก้ไข" aria-label="แก้ไข ${esc(p.doc)}"><i data-lucide="pencil"></i></button> <button class="btn danger" data-act="ipcDel" data-v="${p.uid}" title="ลบ" aria-label="ลบ ${esc(p.doc)}"><i data-lucide="trash-2"></i></button></td></tr>`).join(''):'<tr><td colspan="12" style="text-align:center;color:var(--sub);padding:24px">ยังไม่มีงวดเบิกจ่าย กด “New IPC” เพื่อเพิ่มรายการแรก</td></tr>'}</tbody></table></div></div>`;
+}
+function ipcForm(uid){
+  const old=S.payments.find(p=>p.uid===uid);
+  const p=old||{doc:'IPC-'+String(S.payments.length+1).padStart(3,'0'),type:'progress',pkg:'A',no:S.payments.length+1,month:M.cutKey,value:0,advPct:S.adv,retPct:S.ret,vat:S.vat,status:'Draft'};
+  const fld=(label,html)=>`<div class="field"><label>${label}</label>${html}</div>`;
+  openModal(old?'แก้ไขงวดเบิกจ่าย':'เพิ่มงวดเบิกจ่าย (New IPC)',`<form id="ipcF" class="grid grid-cols-2 gap-3">
+    ${fld('เลขที่เอกสาร',`<input class="edit" name="doc" required value="${esc(p.doc)}">`)}
+    ${fld('ประเภท',`<select class="edit" name="type">${opt([['progress','งวดงาน'],['advance','เงินล่วงหน้า (Advance)']],p.type)}</select>`)}
+    ${fld('กลุ่มงาน',`<select class="edit" name="pkg">${opt(PKGS.map(x=>[x.id,x.id+' '+x.name]),p.pkg)}</select>`)}
+    ${fld('งวดที่',`<input class="edit" name="no" type="number" min="0" value="${p.no}">`)}
+    ${fld('เดือนที่จ่าย',`<input class="edit" name="month" type="month" required value="${p.month}">`)}
+    ${fld('มูลค่างาน (Excl. VAT)',`<input class="edit num" name="value" inputmode="decimal" required value="${p.value?fmt(p.value):''}">`)}
+    ${fld('หักคืน Advance (%)',`<input class="edit num" name="advPct" type="number" step="0.01" min="0" max="100" value="${p.advPct}">`)}
+    ${fld('หัก Retention (%) ตามเงื่อนไขโครงการ',`<input class="edit num" name="retPct" readonly value="${p.retPct}">`)}
+    ${fld('VAT (%)',`<input class="edit num" name="vat" type="number" step="0.01" min="0" value="${p.vat}">`)}
+    ${fld('สถานะ',`<select class="edit" name="status">${opt(PAY_STATUS,p.status)}</select>`)}
+    <div id="ipcPrev" class="col-span-2 card" style="padding:10px"></div>
+    <div class="col-span-2" style="display:flex;justify-content:flex-end;gap:8px"><button type="button" class="btn" data-act="close">ยกเลิก</button><button class="btn pri">บันทึก</button></div></form>`);
+  const form=$('#ipcF');
+  const read=()=>{const d=Object.fromEntries(new FormData(form));d.value=toNum(d.value);d.no=+d.no||0;d.advPct=+d.advPct||0;d.vat=+d.vat||0;
+    d.retPct=d.type==='advance'?0:pkgRet(d.pkg);if(d.type==='advance')d.advPct=0;return d};
+  const preview=()=>{const d=read();form.retPct.value=d.retPct;form.advPct.disabled=d.type==='advance';
+    const x=ipc({...d,value:d.value||0,advPct:d.advPct});
+    $('#ipcPrev').innerHTML=`หัก Advance <b>${fmt(x.advDed)}</b> · หัก Retention <b>${fmt(x.retDed)}</b><br>สุทธิไม่รวม VAT <b>${fmt(x.net)}</b> · VAT <b>${fmt(x.vatAmt)}</b> · <span style="color:var(--teal)">จ่ายสุทธิรวม VAT <b>${fmt(x.gross)}</b> บาท</span>`};
+  form.addEventListener('input',e=>{if(e.target.name==='type'&&e.target.value==='progress'&&!+form.advPct.value)form.advPct.value=S.adv;preview()});
+  form.addEventListener('submit',e=>{
+    e.preventDefault();const d=read();
+    if(!(d.value>0))return toast('กรุณาระบุมูลค่างานมากกว่า 0','err');
+    if(!/^\d{4}-\d{2}$/.test(d.month))return toast('กรุณาระบุเดือนในรูปแบบ YYYY-MM','err');
+    const next={...d,uid:old?.uid||'u'+Date.now()};
+    touchCash(old,next);
+    if(old)S.payments[S.payments.indexOf(old)]=next;else S.payments.push(next);
+    closeModal();update();toast('บันทึกงวดเบิกจ่ายแล้ว','ok');
+  });
+  preview();
+}
+/* เมื่อยอดจ่ายแล้วเปลี่ยน ให้เดือนนั้นกลับไปดึงจาก IPC อัตโนมัติ */
+function touchCash(...list){
+  for(const p of list)if(p&&p.status==='จ่ายแล้ว'&&S.cashOv[p.month]!=null){delete S.cashOv[p.month];toast(`Cash Flow ${mLabel(p.month)} กลับไปดึงยอดจาก Payment Tracker`)}
+}
+
+/* ============ แท็บ 5: Contract Packages ============ */
+function viewPkg(){
+  const pk=pkgSummary(), v=S.vatOn, f=v?1+S.vat/100:1, sum=k=>pk.reduce((a,p)=>a+p[k],0);
+  return `<div class="grid grid-cols-1 md:grid-cols-4 print:grid-cols-4 gap-4">
+    ${S.budgetPlan.map(p=>`<div class="card keep" style="padding:12px 16px"><div style="color:var(--sub)">${esc(p.name)} ${vatBadge()}</div><div class="font-head" style="font-size:22px;font-weight:700;color:var(--navy)">${fmt(p.amount*f)}</div></div>`).join('')}
+    <div class="card keep" style="padding:12px 16px;background:var(--amber-bg);font-size:12.5px;color:#92400E"><b>แหล่งเงิน</b><br>${esc(S.funding)||'–'}<br><button class="btn no-print" data-act="budget" style="margin-top:6px"><i data-lucide="pencil"></i>แก้ไขแผนงบ</button></div></div>
+  <div class="no-print" style="display:flex;justify-content:flex-end;margin-top:12px"><button class="btn pri" data-act="groupForm"><i data-lucide="plus"></i>เพิ่มกลุ่มงาน</button></div>
+  <div class="card long" style="margin-top:16px;overflow:hidden"><div class="scroll-x" style="overflow-x:auto"><table class="grid-t">
+    <thead><tr><th>กลุ่ม</th><th>ชื่อกลุ่มงาน</th><th class="num">กิจกรรม</th><th>เริ่ม</th><th>จบ</th><th class="num">% Plan</th><th style="min-width:160px">% Actual</th><th class="num">งบที่ระบุ ${v?'(รวม VAT)':'(ไม่รวม VAT)'}</th><th class="num">หัก Retention</th><th class="num">จ่ายแล้ว</th><th class="no-print">จัดการ</th></tr></thead>
+    <tbody>${pk.map(p=>`<tr><td><b style="color:var(--navy)">${p.id}</b></td><td>${esc(p.name)}</td><td class="num">${p.rows.length}</td><td>${p.es==null?'–':dLabel(p.es)}</td><td>${p.ef==null?'–':dLabel(p.ef)}</td><td class="num">${pct(p.plan,0)}</td>
+      <td>${pct(p.act,0)}<div style="height:6px;background:#E2E8F0;border-radius:6px"><div style="height:100%;border-radius:6px;background:var(--teal);width:${p.act}%"></div></div></td>
+      <td class="num">${p.budget?fmt(p.budget*f):'–'}</td><td class="num">${p.retAmt?fmt(p.retAmt):'–'}</td><td class="num">${fmt(v?p.paidInc:p.paidEx)}</td><td class="no-print" style="white-space:nowrap"><button class="btn" data-act="addTask" data-v="${esc(p.id)}" title="เพิ่มกิจกรรม" aria-label="เพิ่มกิจกรรมในกลุ่ม ${esc(p.id)}">+ งาน</button> <button class="btn" data-act="groupForm" data-v="${esc(p.id)}" title="แก้ไข" aria-label="แก้ไขกลุ่ม ${esc(p.id)}"><i data-lucide="pencil"></i></button> <button class="btn danger" data-act="groupDel" data-v="${esc(p.id)}" title="ลบ" aria-label="ลบกลุ่ม ${esc(p.id)}"><i data-lucide="trash-2"></i></button></td></tr>`).join('')}</tbody>
+    <tfoot><tr><td colspan="2">รวม</td><td class="num">${M.rows.length}</td><td>${dLabel(M.s0)}</td><td>${dLabel(M.end)}</td><td class="num">${pct(M.planNow,0)}</td><td>${pct(M.actualNow,0)}</td><td class="num">${fmt(sum('budget')*f)}</td><td class="num">${fmt(sum('retAmt'))}</td><td class="num">${fmt(sum(v?'paidInc':'paidEx'))}</td><td class="no-print"></td></tr></tfoot></table></div></div>
+  <p style="color:var(--sub);font-size:12.5px">ไฟล์ Excel ระบุงบรายกิจกรรมเฉพาะ A5, B1, B4, C3 (ชีต 2 Week Target) กรอกเพิ่มได้ในคอลัมน์งบประมาณของ Master Schedule</p>`;
+}
+
+/* ============ แท็บ 6: ติดตามงาน ============ */
+function checks(){
+  const out=[], byId=id=>M.rows.find(r=>r.t.id===id);
+  const overdue=M.rows.filter(r=>r.ef<M.cut&&r.t.pct<100);
+  if(overdue.length)out.push(['เลยวันจบแล้วแต่ยังไม่ 100%',overdue.map(r=>`${r.t.id} (${r.t.pct}%)`).join(', ')]);
+  if(M.golive!=null){
+    const after=M.rows.filter(r=>r.ef>M.golive&&r.t.pkg!=='I'&&!['K4','K5','K11','K12','K13'].includes(r.t.id));
+    if(after.length)out.push([`งานปั๊ม/Hub ที่จบหลัง GO-LIVE ${dLabel(M.golive)}`,after.map(r=>`${r.t.id} (${dLabel(r.ef)})`).join(', ')]);
+    const opening=['K4','K5','K11'].map(byId).filter(r=>r&&r.ef>M.golive);
+    if(opening.length)out.push(['ประกันภัย / อบรมพนักงาน / การตลาดก่อนเปิด จบหลัง GO-LIVE',opening.map(r=>`${r.t.id} (${dLabel(r.es)} – ${dLabel(r.ef)})`).join(', ')]);
+  }
+  const k9=byId('K9'),k14=byId('K14');
+  if(k9&&k14&&k14.es>k9.es)out.push(['ลำดับเปิดบริการ',`Soft opening (K9 ${dLabel(k9.es)}) อยู่ก่อนรับน้ำมันเข้าถังครั้งแรก (K14 ${dLabel(k14.es)})`]);
+  const early=M.rows.filter(r=>r.t.pct>0&&r.es>M.cut);
+  if(early.length)out.push(['มีความคืบหน้าทั้งที่ยังไม่ถึงวันเริ่ม',early.map(r=>`${r.t.id} (${r.t.pct}% · เริ่ม ${dLabel(r.es)})`).join(', ')]);
+  const latest={};S.log.forEach(l=>latest[l.task]=l);
+  const diff=Object.values(latest).filter(l=>{const r=byId(l.task);return r&&Math.abs(r.t.pct-l.actual)>0.5});
+  if(diff.length)out.push(['% ใน Gantt ไม่ตรงกับ Weekly Log (แดชบอร์ดใช้ค่าจาก Gantt)',diff.map(l=>`${l.task}: Gantt ${byId(l.task).t.pct}% / Log ${l.actual}%`).join(' · ')]);
+  const conf=M.rows.filter(r=>r.conflict);
+  if(conf.length)out.push(['วันเริ่มที่กำหนดเองเร็วกว่างานก่อนหน้า',conf.map(r=>r.t.id).join(', ')]);
+  return out;
+}
+function viewStrat(){
+  const byId=id=>M.rows.find(r=>r.t.id===id);
+  const table=(title,sub,head,body,add)=>`<div class="card long" style="margin-bottom:16px;overflow:hidden"><div class="card-h" style="padding-bottom:10px"><h3>${title}</h3><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="color:var(--sub);font-size:12px">${sub}</span>${add?`<button class="btn pri no-print" data-act="${add}"><i data-lucide="plus"></i>เพิ่ม</button>`:''}</div></div><div class="scroll-x" style="overflow-x:auto"><table class="grid-t"><thead><tr>${head.map(h=>`<th${h==='จัดการ'?' class="no-print"':''}>${h}</th>`).join('')}</tr></thead><tbody>${body||`<tr><td colspan="${head.length}" style="color:var(--sub)">ยังไม่มีข้อมูล</td></tr>`}</tbody></table></div></div>`;
+  const tools=(form,del,i)=>`<td class="no-print" style="white-space:nowrap"><button class="btn" data-act="${form}" data-v="${i}" title="แก้ไข" aria-label="แก้ไข"><i data-lucide="pencil"></i></button> <button class="btn danger" data-act="${del}" data-v="${i}" title="ลบ" aria-label="ลบ"><i data-lucide="trash-2"></i></button></td>`;
+  const live=id=>{const r=byId(id);if(!r)return '–';const [s,c]=statusOf(r);return `${r.t.pct}% <span class="badge ${c}">${s}</span>`};
+  return table('ข้อควรตรวจสอบ','คำนวณสดจากแผนปัจจุบัน',['ประเด็น','กิจกรรม'],checks().map(c=>`<tr><td style="width:34%"><b>${c[0]}</b></td><td>${esc(c[1])}</td></tr>`).join(''))+
+  table('2 Week Target','จากชีต 2 Week Target',['รหัส','งาน','ผู้รับผิดชอบ','สถานะปัจจุบัน','งานก่อนหน้า','เป้าหมาย','% Gantt','จัดการ'],
+    S.two.map((x,i)=>`<tr><td><b>${esc(x.task)}</b></td><td style="min-width:200px">${esc(x.name)}</td><td>${esc(x.owner)}</td><td>${esc(x.status)}</td><td>${esc(x.prev)}</td><td>${esc(x.goal)}</td><td style="white-space:nowrap">${live(x.task)}</td>${tools('twoForm','twoDel',i)}</tr>`).join(''),'twoForm')+
+  table('Weekly Log','จากชีต HUB_Weekly_Log',['สัปดาห์','รหัส','เป้าหมาย','แผน %','ผลจริง %','ผลงาน / ติดปัญหา','ถัดไป','กำหนด','หลักฐาน','จัดการ'],
+    S.log.map((l,i)=>[l,i]).sort(([a],[b])=>b.week.localeCompare(a.week)||a.task.localeCompare(b.task)).map(([l,i])=>`<tr><td style="white-space:nowrap">${l.week?dLabel(dayNum(l.week)):'–'}</td><td><b>${esc(l.task)}</b></td><td>${esc(l.goal)}</td><td class="num">${+l.planned}</td><td class="num">${+l.actual}</td><td>${esc([l.output,l.blocker,l.decision].filter((x,i,a)=>x&&a.indexOf(x)===i).join(' · '))}</td><td>${esc(l.next)}</td><td style="white-space:nowrap">${l.due?dLabel(dayNum(l.due)):'–'}</td><td>${safeUrl(l.link)?`<a href="${safeUrl(l.link)}" target="_blank" rel="noopener" style="color:var(--blue);text-decoration:underline">เปิด</a>`:'–'}</td>${tools('logForm','logDel',i)}</tr>`).join(''),'logForm')+
+  table('ติดตาม Long-Lead Items','เพิ่มรายการได้ด้วยการติ๊ก “Long-Lead” ในฟอร์มกิจกรรม',['รหัส','รายการ','เริ่มสั่ง','ได้ของ','ระยะเวลา (วัน)','สถานะจัดซื้อ'],
+    M.rows.filter(r=>r.t.longLead).map(r=>`<tr><td><b>${esc(r.t.id)}</b></td><td>${esc(r.t.name)}</td><td style="white-space:nowrap">${dLabel(r.es)}</td><td style="white-space:nowrap">${dLabel(r.ef)}</td><td class="num">${r.dur}</td><td><select class="edit" data-k="ll.${esc(r.t.id)}" aria-label="สถานะจัดซื้อ ${esc(r.t.id)}">${opt(LL_STATUS,S.llStatus[r.t.id]||LL_STATUS[0])}</select></td></tr>`).join(''))+
+  table('รายละเอียดและหมายเหตุรายกิจกรรม','กดรหัสเพื่อแก้ไข',['รหัส','รายละเอียด','หมายเหตุ'],
+    S.tasks.map((t,i)=>[t,i]).filter(([t])=>t.detail||t.note).map(([t,i])=>`<tr><td><button class="btn" data-act="info" data-i="${i}">${esc(t.id)}<span class="no-print"> ✎</span></button></td><td>${linkify(t.detail)}</td><td>${linkify(t.note)}</td></tr>`).join(''));
+}
+/* ============ Render ============ */
+function render(){
+  PKGS=S.groups;S.total=S.budgetPlan.reduce((a,x)=>a+x.amount,0);
+  M=compute(S,runCPM(S.tasks,S.start));
+  const focusKey=document.activeElement?.dataset?.k;
+  const sx={gl:$('#gLeft')?.scrollLeft,gr:$('#gRight')?.scrollLeft,fc:$('#fcWrap')?.scrollLeft,y:window.scrollY};
+  charts.forEach(c=>c.destroy());charts=[];
+  const nameEl=$('#projName');if(document.activeElement!==nameEl)nameEl.value=S.name;
+  document.title=S.name+' | CPM & Cost Dashboard';
+  $('#projBadge').textContent=`SIDA HUB | ${M.rows.length} กิจกรรม | GO-LIVE ${M.golive==null?'–':dLabel(M.golive)}`;
+  $('#tabs').innerHTML=TABS.map(([id,label,icon],i)=>`<button class="tab ${S.tab===id?'on':''}" data-act="tab" data-v="${id}" aria-current="${S.tab===id}"><i data-lucide="${icon}"></i>${label}</button>`).join('');
+  $('#vatTop').innerHTML=vatSeg();
+  const title=`<div class="print-title"><b class="font-head" style="font-size:16px">${esc(S.name)}</b> — ${TABS.find(t=>t[0]===S.tab)[1]} · ${S.vatOn?`Cash Flow รวม VAT ${S.vat}%`:'Cash Flow ไม่รวม VAT'} · Cut-Off ${dLabel(M.cut)}</div>`;
+  $('#main').innerHTML=title+({dash:viewDash,gantt:viewGantt,fc:viewFc,pay:viewPay,pkg:viewPkg,strat:viewStrat}[S.tab]||viewDash)();
+  if(S.tab==='dash')drawCharts();
+  if(window.lucide)lucide.createIcons();
+  if($('#gLeft')){$('#gLeft').scrollLeft=sx.gl||0;$('#gRight').scrollLeft=sx.gr||0;bindSplit()}
+  if($('#fcWrap')){$('#fcWrap').scrollLeft=sx.fc||0;const s=$('#fcSvg');if(s){const th=$('.fc thead'),row=$('.fc tbody tr');s.style.top=th.offsetHeight+'px';s.setAttribute('viewBox',`0 0 ${s.getAttribute('width')} ${s.getAttribute('height')}`);s.setAttribute('preserveAspectRatio','none');s.style.height=row.offsetHeight*Math.min(M.rows.length+1,14)+'px'}}
+  window.scrollTo(0,sx.y);
+  if(focusKey)document.querySelector(`#main [data-k="${CSS.escape(focusKey)}"]`)?.focus({preventScroll:true});
+}
+function bindSplit(){
+  const sp=$('#gSplit'), left=$('#gLeft');
+  sp.onpointerdown=e=>{
+    const x=e.clientX, w=left.offsetWidth;sp.setPointerCapture(e.pointerId);
+    sp.onpointermove=ev=>{S.leftW=clamp(w+ev.clientX-x,180,1100);left.style.width=S.leftW+'px';
+      if(left.querySelector('.g-blabel'))left.querySelector('.g-blabel').parentElement.style.width=S.leftW+'px'};
+    sp.onpointerup=()=>{sp.onpointermove=null;update()};
+  };
+  if(window.innerWidth<900&&!printing)left.style.width=Math.min(S.leftW,window.innerWidth*0.5)+'px';
+}
+
+/* ============ Modal ============ */
+function openModal(title,body,wide){
+  const m=$('#modal');
+  m.innerHTML=`<div class="card" style="width:100%;max-width:${wide?820:620}px;margin:auto;padding:16px 20px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h2 style="margin:0;font-size:16px;color:var(--navy)">${title}</h2><button class="btn" data-act="close" aria-label="ปิด">✕</button></div>${body}</div>`;
+  m.classList.add('show');if(window.lucide)lucide.createIcons();
+  m.querySelector('input,select,button.pri')?.focus();
+}
+const closeModal=()=>{$('#modal').classList.remove('show');$('#modal').innerHTML=''};
+let confirmCb=null;
+function ask(title,msg,cb){
+  confirmCb=cb;
+  openModal(title,`<p>${msg}</p><div style="display:flex;justify-content:flex-end;gap:8px"><button class="btn" data-act="close">ยกเลิก</button><button class="btn pri" data-act="confirm">ยืนยัน</button></div>`);
+}
+function monthlyModal(){
+  openModal('แก้ไข Baseline & Actual รายเดือน (% สะสม)',`<p style="color:var(--sub);margin-top:0">ช่อง Actual ว่าง = คำนวณอัตโนมัติจาก % Complete (ถึงเดือน Cut-Off) · Baseline ล็อกเมื่อ: ${esc(S.baseline.date)}</p>
+    <form id="mForm"><div style="max-height:55vh;overflow:auto"><table class="grid-t"><thead><tr><th>เดือน</th><th>% Baseline (ACC)</th><th class="num">% Plan (ACC)</th><th>% Actual (ACC)</th></tr></thead><tbody>
+    ${M.months.map((k,i)=>`<tr><td>M${i+1} ${mLabel(k)}</td><td><input class="edit num" name="b.${k}" value="${round2(M.baseM(k)??0)}" inputmode="decimal" style="width:90px"></td><td class="num">${pct(M.planAt(monthEnd(k)),2)}</td><td><input class="edit num" name="a.${k}" value="${S.actualOv[k]??''}" placeholder="${M.actual[i]==null?'–':round2(M.actual[i])}" inputmode="decimal" style="width:90px"></td></tr>`).join('')}
+    </tbody></table></div><div style="display:flex;justify-content:flex-end;gap:8px;margin-top:10px"><button type="button" class="btn" data-act="clearActual">ล้าง Actual ที่ปรับเอง</button><button type="button" class="btn" data-act="close">ยกเลิก</button><button class="btn pri">บันทึก</button></div></form>`,true);
+  $('#mForm').addEventListener('submit',e=>{
+    e.preventDefault();
+    const base={}, act={...S.actualOv};
+    for(const [name,raw] of new FormData(e.target)){
+      const [t,k]=name.split('.'), v=toNum(raw);
+      if(String(raw).trim()!==''&&!(v>=0&&v<=100))return toast(`${mLabel(k)}: ค่าต้องอยู่ระหว่าง 0–100`,'err');
+      if(t==='b')base[k]=v||0;else if(String(raw).trim()==='')delete act[k];else act[k]=v;
+    }
+    if(Object.keys(base).some(k=>base[k]!==round2(M.baseM(k)??0)))
+      S.baseline={values:base,date:S.baseline.date.replace(/ \(แก้ไขแล้ว\)$/,'')+' (แก้ไขแล้ว)'};
+    S.actualOv=act;
+    closeModal();update();toast('บันทึกข้อมูลรายเดือนแล้ว','ok');
+  });
+}
+/* ============ ฟอร์มกลาง: เพิ่ม/แก้ไขข้อมูล ============ */
+/* field = {n:ชื่อ, l:ป้าย, v:ค่า, type, options, wide, attr} */
+function formModal(title,fields,onSave,{onDelete,note}={}){
+  const html=f=>{
+    const a=`class="edit" name="${f.n}" ${f.attr||''}`;
+    if(f.type==='check')return `<label style="display:flex;gap:8px;align-items:center;color:var(--ink);font-size:13.5px"><input type="checkbox" name="${f.n}" ${f.v?'checked':''} style="width:auto;height:auto">${f.l}</label>`;
+    const ctl=f.type==='select'?`<select ${a}>${opt(f.options,f.v)}</select>`:f.type==='area'?`<textarea ${a} rows="2" style="width:100%">${esc(f.v)}</textarea>`:`<input ${a} type="${f.type||'text'}" value="${esc(f.v)}">`;
+    return `<label>${f.l}</label>${ctl}`;
+  };
+  openModal(title,`<form id="gForm" class="grid grid-cols-2 gap-3" novalidate>
+    ${fields.map(f=>`<div class="field ${f.wide?'col-span-2':''}">${html(f)}</div>`).join('')}
+    ${note?`<div class="col-span-2" style="font-size:12.5px;color:var(--sub)">${note}</div>`:''}
+    <div class="col-span-2" style="display:flex;gap:8px">${onDelete?'<button type="button" class="btn danger" id="gDel">ลบ</button>':''}<span style="flex:1"></span><button type="button" class="btn" data-act="close">ยกเลิก</button><button class="btn pri">บันทึก</button></div></form>`,true);
+  const form=$('#gForm');
+  form.addEventListener('submit',e=>{
+    e.preventDefault();
+    const d={};fields.forEach(f=>{const el=form.elements[f.n];d[f.n]=f.type==='check'?el.checked:el.value.trim()});
+    const err=onSave(d);
+    if(err)return toast(err,'err');
+    closeModal();update();toast('บันทึกแล้ว','ok');
+  });
+  if(onDelete)$('#gDel').onclick=onDelete;
+}
+const pctOk=v=>v!==''&&toNum(v)>=0&&toNum(v)<=100;
+const groupOpts=()=>S.groups.map(g=>[g.id,g.id+' '+g.name]);
+const taskOpts=()=>S.tasks.map(t=>[t.id,t.id+' '+t.name]);
+function nextCode(g){let n=1;while(S.tasks.some(t=>t.id.toUpperCase()===(g+n).toUpperCase()))n++;return g+n}
+function taskForm(i,groupId){
+  const old=i==null?null:S.tasks[i];
+  const g=groupId||old?.pkg||S.groups[0].id;
+  const t=old||{...T(nextCode(g),'',7,'-',0,g),fix:S.cutoff,longLead:false};
+  const logs=old?S.log.filter(l=>l.task===old.id):[];
+  const fields=[
+    ...(old?[]:[{n:'id',l:'รหัสงาน',v:t.id}]),
+    {n:'pkg',l:'กลุ่มงาน',v:t.pkg,type:'select',options:groupOpts(),wide:!!old},
+    {n:'name',l:'ชื่องาน',v:t.name,wide:true},
+    {n:'owner',l:'ผู้รับผิดชอบ',v:t.owner},
+    {n:'budget',l:'งบประมาณ (บาท)',v:t.budget?fmt(t.budget):'',attr:'inputmode="numeric"'},
+    {n:'fix',l:'วันเริ่มกำหนดเอง (ว่าง = ตาม Predecessors)',v:t.fix,type:'date'},
+    {n:'dur',l:'จำนวนวัน',v:t.dur,type:'number',attr:'min="1" max="3650"'},
+    {n:'pred',l:'Predecessors (เช่น C3, E1SS+7)',v:t.pred},
+    {n:'pct',l:'% คืบหน้า',v:t.pct,type:'number',attr:'min="0" max="100"'},
+    {n:'detail',l:'รายละเอียด',v:t.detail,type:'area',wide:true},
+    {n:'note',l:'หมายเหตุ / เหตุผล',v:t.note,type:'area',wide:true},
+    {n:'crit',l:'งานวิกฤต (Critical)',v:t.crit,type:'check'},
+    {n:'longLead',l:'ติดตามเป็น Long-Lead',v:t.longLead,type:'check'}];
+  const note=old?[t.refPred?`ลำดับก่อนหน้าตามข้อความใน Excel: <b>${esc(t.refPred)}</b>`:'',...logs.map(l=>`Log ${l.week?dLabel(dayNum(l.week)):''}: ${esc(l.output)} (แผน ${+l.planned}% / จริง ${+l.actual}%)`),/https?:/.test(t.detail)?linkify(t.detail):''].filter(Boolean).join('<br>'):'';
+  formModal(old?`แก้ไขกิจกรรม ${esc(t.id)}`:'เพิ่มกิจกรรมใหม่',fields,d=>{
+    const id=old?old.id:d.id;
+    if(!old){
+      if(!id||/[,\s]/.test(id))return 'รหัสงานห้ามว่าง และห้ามมีช่องว่างหรือลูกน้ำ';
+      if(S.tasks.some(x=>x.id.toUpperCase()===id.toUpperCase()))return 'รหัสงานนี้มีอยู่แล้ว';
+    }
+    if(!d.name)return 'กรุณากรอกชื่องาน';
+    const dur=Math.round(toNum(d.dur)), budget=d.budget===''?0:toNum(d.budget), pred=d.pred||'-';
+    if(!(dur>=1&&dur<=3650))return 'จำนวนวันต้องอยู่ระหว่าง 1–3650';
+    if(!pctOk(d.pct))return '% คืบหน้าต้องอยู่ระหว่าง 0–100';
+    if(!(budget>=0))return 'งบประมาณต้องเป็นตัวเลขไม่ติดลบ';
+    if(!d.fix&&pred==='-')return 'กรุณาระบุวันเริ่ม หรือ Predecessors อย่างน้อยหนึ่งอย่าง';
+    const next={...t,id,pkg:d.pkg,name:d.name,owner:d.owner,budget,fix:d.fix,dur,pred,pct:toNum(d.pct),detail:d.detail,note:d.note,crit:d.crit,longLead:d.longLead};
+    const before=S.tasks.slice();
+    try{
+      const list=S.tasks.slice();
+      if(old&&old.pkg===next.pkg)list[i]=next;
+      else{if(old)list.splice(i,1);let at=list.length;list.forEach((x,j)=>{if(x.pkg===next.pkg)at=j+1});list.splice(at,0,next)}
+      runCPM(list,S.start);S.tasks=list;S.collapsed[next.pkg]=false;
+    }catch(e){S.tasks=before;return e.message}
+  },{note,onDelete:old?()=>ACT.delTask(null,{dataset:{i}}):null});
+}
+function groupForm(id){
+  const old=S.groups.find(g=>g.id===id);
+  formModal(old?`แก้ไขกลุ่มงาน ${esc(old.id)}`:'เพิ่มกลุ่มงาน',[
+    ...(old?[]:[{n:'id',l:'รหัสกลุ่ม (เช่น M)',v:''}]),
+    {n:'name',l:'ชื่อกลุ่มงาน',v:old?.name||'',wide:!!old}],d=>{
+    if(!d.name)return 'กรุณากรอกชื่อกลุ่มงาน';
+    if(old){old.name=d.name;return}
+    const code=d.id.toUpperCase();
+    if(!/^[A-Z0-9]{1,4}$/.test(code))return 'รหัสกลุ่มใช้ A–Z หรือตัวเลข 1–4 ตัว';
+    if(S.groups.some(g=>g.id.toUpperCase()===code))return 'รหัสกลุ่มนี้มีอยู่แล้ว';
+    S.groups.push({id:code,name:d.name});
+  });
+}
+function groupDel(id){
+  if(S.tasks.some(t=>t.pkg===id)||S.payments.some(p=>p.pkg===id))return toast(`ลบไม่ได้: กลุ่ม ${id} ยังมีกิจกรรมหรือรายการเบิกจ่าย ย้ายหรือลบก่อน`,'err');
+  if(S.groups.length<2)return toast('ต้องมีกลุ่มงานอย่างน้อย 1 กลุ่ม','err');
+  ask('ลบกลุ่มงาน',`ลบกลุ่ม ${esc(id)} ?`,()=>{S.groups=S.groups.filter(g=>g.id!==id);update()});
+}
+function logForm(i){
+  const old=i==null?null:S.log[i];
+  const monday=isoOf(dayNum(S.cutoff)-((dayNum(S.cutoff)+3)%7));
+  const l=old||{week:monday,task:S.tasks[0]?.id||'',goal:'',planned:0,actual:0,output:'',blocker:'',decision:'',next:'',due:'',link:''};
+  formModal(old?'แก้ไข Weekly Log':'เพิ่ม Weekly Log',[
+    {n:'week',l:'สัปดาห์ (วันจันทร์)',v:l.week,type:'date'},{n:'task',l:'กิจกรรม',v:l.task,type:'select',options:taskOpts()},
+    {n:'goal',l:'เป้าหมาย',v:l.goal,wide:true},
+    {n:'planned',l:'แผน %',v:l.planned,type:'number',attr:'min="0" max="100"'},{n:'actual',l:'ผลจริง %',v:l.actual,type:'number',attr:'min="0" max="100"'},
+    {n:'output',l:'ผลงาน',v:l.output,type:'area',wide:true},{n:'blocker',l:'ติดปัญหา',v:l.blocker},{n:'decision',l:'เรื่องที่ต้องตัดสินใจ',v:l.decision},
+    {n:'next',l:'งานถัดไป',v:l.next},{n:'due',l:'กำหนด',v:l.due,type:'date'},
+    {n:'link',l:'ลิงก์หลักฐาน (https://...)',v:l.link,wide:true},
+    {n:'sync',l:'อัปเดต % คืบหน้าของกิจกรรมนี้ใน Gantt ให้เท่ากับผลจริง',v:false,type:'check',wide:true}],d=>{
+    if(!d.week)return 'กรุณาเลือกสัปดาห์';
+    if(!pctOk(d.planned)||!pctOk(d.actual))return 'แผน % และผลจริง % ต้องอยู่ระหว่าง 0–100';
+    if(d.link&&!/^https?:\/\//i.test(d.link))return 'ลิงก์ต้องขึ้นต้นด้วย http:// หรือ https://';
+    const {sync,...rest}=d, next={...rest,rid:old?.rid||newId(),planned:toNum(d.planned),actual:toNum(d.actual)};
+    if(old)S.log[i]=next;else S.log.push(next);
+    if(sync){const t=S.tasks.find(x=>x.id===d.task);if(t)t.pct=next.actual}
+  });
+}
+function twoForm(i){
+  const old=i==null?null:S.two[i];
+  const x=old||{task:S.tasks[0]?.id||'',name:'',owner:'',status:'',prev:'',goal:''};
+  formModal(old?'แก้ไข 2 Week Target':'เพิ่ม 2 Week Target',[
+    {n:'task',l:'กิจกรรม',v:x.task,type:'select',options:taskOpts(),wide:true},
+    {n:'name',l:'ชื่องาน (ว่าง = ใช้ชื่อกิจกรรม)',v:x.name,wide:true},{n:'owner',l:'ผู้รับผิดชอบ (ว่าง = ตามกิจกรรม)',v:x.owner},
+    {n:'status',l:'สถานะปัจจุบัน',v:x.status},{n:'prev',l:'งานก่อนหน้า',v:x.prev,type:'area',wide:true},{n:'goal',l:'เป้าหมาย',v:x.goal,type:'area',wide:true}],d=>{
+    if(!d.goal)return 'กรุณากรอกเป้าหมาย';
+    const t=S.tasks.find(y=>y.id===d.task);
+    const next={...d,name:d.name||t?.name||'',owner:d.owner||t?.owner||''};
+    if(old)S.two[i]=next;else S.two.push(next);
+  });
+}
+function budgetForm(){
+  const line=x=>`<div class="bline" style="display:flex;gap:8px;margin-bottom:6px"><input class="edit" name="bn" value="${esc(x.name)}" placeholder="รายการ" aria-label="รายการงบ" style="flex:1"><input class="edit num" name="ba" value="${x.amount?fmt(x.amount):''}" placeholder="บาท" aria-label="จำนวนเงิน" inputmode="numeric" style="width:150px"><button type="button" class="btn danger" aria-label="ลบรายการ">✕</button></div>`;
+  openModal('แก้ไขแผนงบประมาณโครงการ',`<form id="bForm"><div id="bLines">${S.budgetPlan.map(line).join('')}</div>
+    <button type="button" class="btn" id="bAdd">+ เพิ่มรายการ</button>
+    <div class="field" style="margin-top:10px"><label>แหล่งเงินทุน</label><textarea class="edit" name="funding" rows="2" style="width:100%">${esc(S.funding)}</textarea></div>
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:10px"><button type="button" class="btn" data-act="close">ยกเลิก</button><button class="btn pri">บันทึก</button></div></form>`);
+  $('#bAdd').onclick=()=>$('#bLines').insertAdjacentHTML('beforeend',line({name:'',amount:0}));
+  $('#bLines').addEventListener('click',e=>{const b=e.target.closest('.danger');if(b)b.parentElement.remove()});
+  $('#bForm').addEventListener('submit',e=>{
+    e.preventDefault();
+    const out=[];
+    for(const el of document.querySelectorAll('#bLines .bline')){
+      const name=el.querySelector('[name=bn]').value.trim(), raw=el.querySelector('[name=ba]').value.trim(), amount=raw===''?0:toNum(raw);
+      if(!name&&!amount)continue;
+      if(!name||!(amount>=0))return toast('แต่ละรายการต้องมีชื่อ และจำนวนเงินไม่ติดลบ','err');
+      out.push({name,amount});
+    }
+    S.budgetPlan=out;S.funding=e.target.funding.value.trim();closeModal();update();toast('บันทึกแผนงบแล้ว','ok');
+  });
+}
+function addMenu(){
+  const b=(act,icon,label)=>`<button class="btn" data-act="${act}" style="justify-content:flex-start;padding:10px 12px"><i data-lucide="${icon}"></i>${label}</button>`;
+  openModal('เพิ่ม / แก้ไขข้อมูล',`<div style="display:grid;gap:8px">
+    ${b('addTask','list-plus','กิจกรรมใหม่')}${b('groupForm','folder-plus','กลุ่มงานใหม่')}${b('logForm','notebook-pen','Weekly Log')}
+    ${b('twoForm','flag','2 Week Target')}${b('ipcForm','receipt','งวดเบิกจ่าย (IPC)')}${b('budget','wallet','แผนงบประมาณและแหล่งเงิน')}
+    <small style="color:var(--sub)">แก้ของเดิม: กดรหัสงาน ✎ ใน Master Schedule หรือปุ่มดินสอท้ายแถว · ข้อมูลบันทึกอัตโนมัติในเบราว์เซอร์เครื่องนี้</small></div>`);
+}
+const removeAt=(key,i,label)=>ask('ลบรายการ',`ลบ${label}นี้?`,()=>{S[key].splice(i,1);update();toast('ลบแล้ว (กดเลิกทำได้)','ok')});
+
+/* ============ Import / Export ============ */
+function csvCell(v){
+  let s=String(v??'');
+  if(typeof v==='string'&&/^[=+@\t]/.test(s))s="'"+s; // กัน Excel ตีความเป็นสูตร
+  return /[",\r\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;
+}
+function download(name,text,type){
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+const saveCsv=(name,rows)=>{download(name,'﻿'+rows.map(r=>r.map(csvCell).join(',')).join('\r\n'),'text/csv;charset=utf-8');toast('ดาวน์โหลด '+name,'ok')};
+const WBS_HEAD=['WBS','ชื่อกิจกรรม','Predecessors','Duration','Start','Finish','Total Float','Budget','% Complete','Package','Critical','Fixed Start','ผู้รับผิดชอบ','ลำดับก่อนหน้า (Excel)','รายละเอียด','หมายเหตุ'];
+const PAY_HEAD=['เลขที่เอกสาร','ประเภท','Package','งวดที่','เดือนที่จ่าย','มูลค่างาน','หักคืน Advance %','Retention %','VAT %','สถานะ','หัก Advance','หัก Retention','สุทธิไม่รวม VAT','VAT','สุทธิรวม VAT'];
+const exportWbs=()=>saveCsv('wbs_cpm_schedule.csv',[WBS_HEAD,...M.rows.map(r=>[r.t.id,r.t.name,r.t.pred,r.dur,isoOf(r.es),isoOf(r.ef),r.tf,r.t.budget,r.t.pct,r.t.pkg,r.t.crit?'Y':'N',r.t.fix,r.t.owner,r.t.refPred,r.t.detail,r.t.note])]);
+const exportPay=()=>saveCsv('payment_certificates.csv',[PAY_HEAD,...S.payments.map(ipc).map(p=>[p.doc,p.type==='advance'?'Advance':'Progress',p.pkg,p.no,p.month,p.value,p.advPct,p.retPct,p.vat,p.status,round2(p.advDed),round2(p.retDed),round2(p.net),round2(p.vatAmt),round2(p.gross)])]);
+function exportFc(){
+  const mode=S.vatOn?`รวม VAT ${S.vat}%`:'ไม่รวม VAT', ms=M.months;
+  const r=(label,fn)=>[label,...ms.map((k,i)=>{const v=fn(i,k);return v==null?'':round2(v)})];
+  saveCsv(`forecast_${S.vatOn?'incl':'excl'}_vat.csv`,[['สถานะ VAT',mode],['Cut-Off',S.cutoff],[],
+    ['รายการ',...ms.map((k,i)=>`M${i+1} ${mLabel(k)}`)],
+    ...M.rows.map(x=>{let prev=0;return r(`${x.t.id} ${x.t.name} (%)`,(i,k)=>{const f=clamp((monthEnd(k)-x.es+1)/x.dur,0,1),p=f-prev;prev=f;return p*100})}),
+    r('PRELIM (THB)',i=>M.fc[i].pre),r('FORECAST PROGRESS (%)',i=>M.fc[i].prog),r('ACC. FORECAST PROGRESS (%)',i=>M.fc[i].progAcc),
+    r('TASK + PRELIM FORECAST (THB)',i=>M.fc[i].base),r(S.vatOn?'ADJUSTMENT (OP + VAT)':'ADJUSTMENT (OP)',i=>M.fc[i].adj),
+    r(`NET FORECAST (THB) ${mode}`,i=>M.fc[i].net),r(`ACC. NET FORECAST (THB) ${mode}`,i=>M.fc[i].netAcc),
+    r(`CASH FLOW: ACTUAL (THB) ${mode}`,i=>M.cash[i].val),r(`CASH FLOW: ACTUAL (ACC.) ${mode}`,i=>M.cash[i].acc),
+    [],['BOTTOM 6-ROW TABLE'],['Project Month',...ms.map((k,i)=>`M${i+1} ${mLabel(k)}`)],
+    r('% Baseline (ACC)',(i,k)=>M.baseM(k)),r('% Plan (ACC)',(i,k)=>M.planAt(monthEnd(k))),r('% Actual (ACC)',i=>M.actual[i]),
+    r(`Forecast (ACC) ${mode}`,i=>M.fc[i].netAcc),r(`Cash Flow (ACC) ${mode}`,i=>M.cash[i].acc)]);
+}
+function parseCsv(text){
+  const rows=[];let row=[],cur='',q=false;
+  text=text.replace(/^﻿/,'');
+  const delim=(text.split('\n')[0].match(/;/g)||[]).length>(text.split('\n')[0].match(/,/g)||[]).length?';':',';
+  for(let i=0;i<text.length;i++){
+    const c=text[i];
+    if(q){if(c==='"'){if(text[i+1]==='"'){cur+='"';i++}else q=false}else cur+=c}
+    else if(c==='"')q=true;
+    else if(c===delim){row.push(cur);cur=''}
+    else if(c==='\n'){row.push(cur);rows.push(row);row=[];cur=''}
+    else if(c!=='\r')cur+=c;
+  }
+  if(cur!==''||row.length){row.push(cur);rows.push(row)}
+  return rows.filter(r=>r.some(v=>v.trim()!=='')).map(r=>r.map(v=>v.trim().replace(/^'(?=[=+@\-])/,'')));
+}
+function parseMonth(v){
+  const en=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
+  let y,m,x;
+  if(x=v.match(/^(\d{4})-(\d{1,2})(-\d{1,2})?$/)){y=+x[1];m=+x[2]}
+  else if(x=v.match(/^(?:\d{1,2}\/)?(\d{1,2})\/(\d{4})$/)){m=+x[1];y=+x[2]}
+  else if(x=v.match(/^([A-Za-z]{3})[- ](\d{2}|\d{4})$/)){m=en.indexOf(x[1].toLowerCase())+1;y=+x[2]<100?2000+ +x[2]:+x[2]}
+  if(y>2400)y-=543;
+  return y&&m>=1&&m<=12?`${y}-${String(m).padStart(2,'0')}`:null;
+}
+function importCsv(text){
+  const [head,...data]=parseCsv(text);
+  if(!head||!data.length)throw new Error('ไฟล์ว่างหรือไม่มีแถวข้อมูล');
+  const col=n=>head.findIndex(h=>h.toLowerCase()===n.toLowerCase());
+  const get=(r,n)=>col(n)<0?'':(r[col(n)]??'');
+  const has=(r,n)=>get(r,n)!=='';
+  const num=(r,n,line,fallback)=>{if(!has(r,n))return fallback;const v=toNum(get(r,n));if(Number.isNaN(v)||v<0)throw new Error(`บรรทัด ${line}: คอลัมน์ "${n}" ต้องเป็นตัวเลขไม่ติดลบ`);return v};
+  if(col('WBS')>=0){
+    const next=S.tasks.map(t=>({...t}));let added=0,upd=0;
+    data.forEach((r,i)=>{
+      const line=i+2, id=get(r,'WBS');if(!id)throw new Error(`บรรทัด ${line}: ไม่มีรหัส WBS`);
+      let t=next.find(x=>x.id.toUpperCase()===id.toUpperCase());
+      if(t)upd++;else{t={...T(id,id,1,'-',0,'A'),fix:S.cutoff};next.push(t);added++}
+      if(has(r,'ชื่อกิจกรรม'))t.name=get(r,'ชื่อกิจกรรม');
+      if(has(r,'Predecessors'))t.pred=get(r,'Predecessors');
+      t.dur=Math.max(1,Math.round(num(r,'Duration',line,t.dur)));
+      t.budget=num(r,'Budget',line,t.budget);
+      t.pct=clamp(num(r,'% Complete',line,t.pct),0,100);
+      if(PKGS.some(p=>p.id===get(r,'Package')))t.pkg=get(r,'Package');
+      if(col('Fixed Start')>=0){const raw=get(r,'Fixed Start');if(raw){const d=parseThaiDate(raw);if(!d)throw new Error(`บรรทัด ${line}: Fixed Start ใช้รูปแบบ YYYY-MM-DD`);t.fix=d}else t.fix=''}
+      if(has(r,'Critical'))t.crit=get(r,'Critical').toUpperCase()==='Y';
+      if(has(r,'ผู้รับผิดชอบ'))t.owner=get(r,'ผู้รับผิดชอบ');
+      if(has(r,'รายละเอียด'))t.detail=get(r,'รายละเอียด');
+      if(has(r,'หมายเหตุ'))t.note=get(r,'หมายเหตุ');
+    });
+    runCPM(next,S.start);S.tasks=next;
+    return `นำเข้า WBS สำเร็จ: อัปเดต ${upd} · เพิ่มใหม่ ${added}`;
+  }
+  if(col('เลขที่เอกสาร')>=0){
+    const next=S.payments.map(p=>({...p})), touched=[];let added=0,upd=0;
+    data.forEach((r,i)=>{
+      const line=i+2, doc=get(r,'เลขที่เอกสาร'), pkg=get(r,'Package').toUpperCase(), month=parseMonth(get(r,'เดือนที่จ่าย'));
+      if(!doc)throw new Error(`บรรทัด ${line}: ไม่มีเลขที่เอกสาร`);
+      if(!PKGS.some(p=>p.id===pkg))throw new Error(`บรรทัด ${line}: Package ต้องเป็นรหัสกลุ่มงานที่มีอยู่`);
+      if(!month)throw new Error(`บรรทัด ${line}: เดือนที่จ่ายใช้รูปแบบ YYYY-MM`);
+      const type=/adv|ล่วงหน้า/i.test(get(r,'ประเภท'))?'advance':'progress';
+      const status=has(r,'สถานะ')?get(r,'สถานะ'):'Draft';
+      if(!PAY_STATUS.includes(status))throw new Error(`บรรทัด ${line}: สถานะต้องเป็น ${PAY_STATUS.join(' / ')}`);
+      const p={uid:'u'+Date.now()+'-'+i,doc,type,pkg,month,status,no:num(r,'งวดที่',line,0),value:num(r,'มูลค่างาน',line,0),
+        advPct:type==='advance'?0:num(r,'หักคืน Advance %',line,S.adv),retPct:type==='advance'?0:pkgRet(pkg),vat:num(r,'VAT %',line,S.vat)};
+      const at=next.findIndex(x=>x.doc===doc);
+      if(at>=0){touched.push(next[at]);p.uid=next[at].uid;next[at]=p;upd++}else{next.push(p);added++}
+      touched.push(p);
+    });
+    S.payments=next;touchCash(...touched);
+    return `นำเข้า Payment สำเร็จ: อัปเดต ${upd} · เพิ่มใหม่ ${added}`;
+  }
+  throw new Error('ไม่รู้จักรูปแบบไฟล์: ต้องมีหัวคอลัมน์ "WBS" หรือ "เลขที่เอกสาร" (ดาวน์โหลด Template ได้)');
+}
+function ioModal(){
+  const b=(act,icon,label)=>`<button class="btn" data-act="${act}" style="justify-content:flex-start"><i data-lucide="${icon}"></i>${label}</button>`;
+  openModal('Import / Export Data',`<div style="display:grid;gap:8px">
+    <b>Export (CSV UTF-8 สำหรับ Excel)</b>
+    ${b('expWbs','download','1) Export WBS & CPM Schedule (.csv)')}
+    ${b('expFc','download',`2) Export Forecast & Bottom 6-Row Table (.csv) — ${S.vatOn?'รวม VAT':'ไม่รวม VAT'}`)}
+    ${b('expPay','download','3) Export Payment Certificates (.csv)')}
+    <b>4) Full Project Backup (.json)</b>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">${b('expJson','database','Export Backup')}${b('impJson','upload','Import Backup')}</div>
+    <b>5) Import CSV</b>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">${b('impCsv','upload','เลือกไฟล์ .csv (WBS หรือ Payment)')}${b('tplWbs','file-down','Template WBS')}${b('tplPay','file-down','Template Payment')}</div>
+    <small style="color:var(--sub)">ระบบตรวจชนิดไฟล์จากหัวคอลัมน์ · รายการที่รหัส/เลขที่ตรงกันจะถูกอัปเดต รายการใหม่จะถูกเพิ่ม (ไม่ลบรายการเดิม) · ถ้ามีข้อผิดพลาดจะไม่นำเข้าทั้งไฟล์</small></div>`);
+}
+
+/* ============ LINE / Print ============ */
+function lineText(){
+  const base=M.baseM(M.cutKey);
+  const paid=S.payments.filter(p=>p.status==='จ่ายแล้ว').map(ipc).reduce((a,p)=>a+(S.vatOn?p.gross:p.net),0);
+  const cashTotal=M.cash.reduce((a,c)=>a+c.val,0);
+  const pend=S.payments.filter(p=>p.status==='รออนุมัติ').length;
+  return [`📊 สรุปรายงานผู้บริหาร: ${S.name}`,`ข้อมูล ณ ${dLabel(M.cut)}`,'',
+    `🏗️ แผนงาน: ${dLabel(M.s0)} – ${dLabel(M.end)} (${M.totalDays} วัน)`,`🚩 GO-LIVE ${M.golive==null?'–':dLabel(M.golive)} · โรงแรม ${M.hotel==null?'–':dLabel(M.hotel)}`,
+    `🔴 งานบนเส้นทางวิกฤต: ${M.critCount} กิจกรรม (${M.rows.filter(r=>r.crit).map(r=>r.t.id).join(', ')})`,'',
+    `📈 ความก้าวหน้าสะสม`,`• Baseline (สิ้นเดือน ${mLabel(M.cutKey)}): ${base==null?'–':pct(base,2)}`,`• Plan (ณ Cut-Off): ${pct(M.planNow,2)}`,`• Actual: ${pct(M.actualNow,2)} (${M.actualNow-M.planNow>=0?'+':''}${(M.actualNow-M.planNow).toFixed(2)}% เทียบ Plan)`,
+    `💰 Earned Value (เฉพาะงบที่ระบุ ${fmt(M.budget)}): ${fmt(M.ev)} บาท`,'',
+    `💳 ยอดเบิกจ่ายสะสม ${S.vatOn?`(รวม VAT ${S.vat}%)`:'(ไม่รวม VAT)'}: ${fmt(cashTotal)} บาท`,
+    ...(Math.round(cashTotal)!==Math.round(paid)?[`  (ตาม IPC ${fmt(paid)} บาท · ส่วนต่างมาจากค่าที่ปรับใน Worksheet)`]:[]),
+    ...(pend?[`⏳ IPC รออนุมัติ: ${pend} รายการ`]:[])].join('\n');
+}
+async function copyLine(){
+  const text=lineText();
+  let ok=false;
+  try{await navigator.clipboard.writeText(text);ok=true}
+  catch(e){const t=document.createElement('textarea');t.value=text;document.body.appendChild(t);t.select();try{ok=document.execCommand('copy')}catch(_){}t.remove()}
+  if(ok)toast('คัดลอกสรุปแล้ว วางใน LINE ได้เลย','ok');
+  else openModal('คัดลอกข้อความด้วยตนเอง',`<textarea class="edit" style="width:100%;height:320px">${esc(text)}</textarea>`);
+}
+const PRINT_W=1060, PRINT_H=715;
+function preparePrint(){
+  if(printing)return;
+  printing=true;
+  const main=$('#main');main.style.width=PRINT_W+'px';
+  render();
+  let need=PRINT_W;
+  if(S.tab==='gantt'){need=$('#gLeft').scrollWidth+$('#gRight').firstElementChild.offsetWidth+8;main.querySelectorAll('.gantt').forEach(g=>g.style.width=need+'px')}
+  if(S.tab==='fc')need=$('.fc').offsetWidth+4;
+  if(S.tab==='pay'||S.tab==='pkg')need=Math.max(PRINT_W,...[...main.querySelectorAll('table')].map(t=>t.scrollWidth));
+  main.style.width=need+'px';
+  charts.forEach(c=>c.resize());
+  let zoom=Math.min(1,PRINT_W/need);
+  const h=main.scrollHeight;
+  if(h*zoom>PRINT_H&&h*zoom<PRINT_H*1.35)zoom=PRINT_H/h; // ล้นเล็กน้อย: ย่อให้จบในหน้าเดียว
+  main.style.zoom=zoom;
+}
+function endPrint(){if(!printing)return;printing=false;const m=$('#main');m.style.width='';m.style.zoom='';render()}
+window.addEventListener('beforeprint',preparePrint);
+let rz=0;window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(!printing&&(S.tab==='gantt'||S.tab==='fc'))render()},200)});
+window.addEventListener('afterprint',endPrint);
+
+/* ============ Events ============ */
+const ACT={
+  tab:v=>{S.tab=v;update();window.scrollTo(0,0)},
+  vat:v=>{S.vatOn=v==='1';update()},
+  view:v=>{S.view=v;update()},
+  layer:v=>{S.layers[v]=!S.layers[v];update()},
+  fcCurve:()=>{S.fcCurve=!S.fcCurve;update()},
+  collapse:v=>{S.collapsed[v]=!S.collapsed[v];update()}, info:(v,el)=>taskForm(+el.dataset.i), io:ioModal, close:closeModal, monthly:monthlyModal, line:copyLine, undo, addMenu, budget:budgetForm,
+  addTask:v=>taskForm(null,v), groupForm:v=>groupForm(v), groupDel,
+  logForm:v=>logForm(v==null?null:+v), logDel:v=>removeAt('log',+v,' Weekly Log '),
+  twoForm:v=>twoForm(v==null?null:+v), twoDel:v=>removeAt('two',+v,' 2 Week Target '),
+  confirm:()=>{const cb=confirmCb;confirmCb=null;closeModal();cb&&cb()},
+  print:()=>{preparePrint();setTimeout(()=>window.print(),250)},
+  reset:()=>ask('รีเซ็ตค่าเริ่มต้น','ข้อมูลที่แก้ไขทั้งหมดจะถูกแทนด้วยค่าเริ่มต้น แนะนำให้ Export Backup (.json) ก่อน',()=>{S=defaults();update();toast('รีเซ็ตเรียบร้อย','ok')}),
+  lock:()=>ask('Set / Lock Baseline','บันทึก % Plan (ACC) ปัจจุบันเป็น Baseline ใหม่ (แทนของเดิม)',()=>{
+    S.baseline=snapshot(M,dLabel(dayNum(todayIso())));update();toast('ล็อก Baseline แล้ว','ok')}),
+  clearActual:()=>{S.actualOv={};closeModal();update();toast('Actual กลับไปคำนวณอัตโนมัติ','ok')},
+  delTask:(v,el)=>{const t=S.tasks[+el.dataset.i];
+    ask('ลบกิจกรรม',`ลบ ${esc(t.id)} ${esc(t.name)}? ความสัมพันธ์ที่อ้างถึงกิจกรรมนี้จะถูกตัดออก`,()=>{
+      const codes=S.tasks.map(x=>x.id);
+      safeTasks(()=>{S.tasks=S.tasks.filter(x=>x.id!==t.id);S.tasks.forEach(x=>{
+        const keep=x.pred.split(',').map(s=>s.trim()).filter(s=>{if(!s||s==='-')return false;return parsePred(s,codes)[0].id!==t.id});
+        x.pred=keep.join(', ')||'-'})});update()})},
+  sync:()=>{const n=Object.keys(S.cashOv).length;
+    const run=()=>{S.cashOv={};update();toast('ดึงยอดจ่ายจริงจาก Payment Tracker แล้ว','ok')};
+    n?ask('Sync from Payments',`ค่าที่พิมพ์เอง ${n} เดือนจะถูกแทนด้วยยอด IPC ที่ “จ่ายแล้ว”`,run):run()},
+  ipcForm:v=>ipcForm(v),
+  ipcDel:v=>{const p=S.payments.find(x=>x.uid===v);ask('ลบงวดเบิกจ่าย',`ลบ ${esc(p.doc)} ?`,()=>{touchCash(p);S.payments=S.payments.filter(x=>x!==p);update();toast('ลบแล้ว','ok')})},
+  expWbs:exportWbs, expPay:exportPay, expFc:exportFc,
+  expJson:()=>download('project_backup_'+todayIso()+'.json',JSON.stringify(S,null,2),'application/json'),
+  impJson:()=>$('#fileJson').click(), impCsv:()=>$('#fileCsv').click(),
+  tplWbs:()=>saveCsv('template_wbs.csv',[WBS_HEAD,['N1','ตัวอย่างกิจกรรม','F4FS+2',10,'','','',100000,0,'F','N','','','','','']]),
+  tplPay:()=>saveCsv('template_payment.csv',[PAY_HEAD.slice(0,10),['IPC-TEMPLATE-001','Progress','E',1,'2027-02',100000,0,0,7,'Draft']])
+};
+document.addEventListener('click',e=>{
+  if(e.target.id==='modal'){if(!$('#modal form'))closeModal();return}
+  const el=e.target.closest('[data-act]');
+  if(el&&ACT[el.dataset.act])ACT[el.dataset.act](el.dataset.v,el);
+});
+document.addEventListener('keydown',e=>{
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&!e.shiftKey&&!e.target.matches('input,textarea,select')&&!$('#modal.show')){e.preventDefault();undo()}
+  if(e.key==='Escape')closeModal();
+  if(e.key==='Enter'&&e.target.matches('div[data-act]'))e.target.click();
+  if(e.key==='Enter'&&e.target.matches('input[data-k]'))e.target.blur();
+});
+document.addEventListener('change',e=>{
+  const el=e.target, k=el.dataset.k;if(!k)return;
+  const [a,b,c]=k.split('.'), v=el.value.trim();
+  const bad=msg=>{toast(msg,'err');update()};
+  if(k==='name'){S.name=v||'โครงการไม่มีชื่อ';return update()}
+  if(k==='start'||k==='cutoff'){
+    if(!/^20\d{2}-\d{2}-\d{2}$/.test(v))return bad('กรุณาเลือกวันที่ให้ถูกต้อง (ปี ค.ศ.)');
+    if(k==='cutoff'){S.cutoff=v;return update()}
+    const delta=dayNum(v)-M.s0;if(!delta)return;
+    update();
+    return ask('เลื่อนทั้งแผน',`เลื่อนวันที่กำหนดเองของทุกกิจกรรม ${delta>0?'ออกไป':'เข้ามา'} ${Math.abs(delta)} วัน`,()=>{
+      S.tasks.forEach(t=>{if(t.fix)t.fix=isoOf(dayNum(t.fix)+delta)});S.start=isoOf(dayNum(S.start)+delta);update()});
+  }
+  if(k==='critMode'||k==='golive'||k==='hotel'){S[k]=v;return update()}
+  if(a==='t'){
+    const t=S.tasks[+b];
+    if(c==='name'||c==='owner'){t[c]=v;return update()}
+    if(c==='fix'){
+      if(v===''){t.fix='';return update()}
+      const d=parseThaiDate(v);if(!d)return bad('รูปแบบวันที่: วว/ดด/ปป เช่น 15/01/70');
+      if(d!==isoOf(M.rows[+b].es))t.fix=d;
+      return update();
+    }
+    if(c==='pred'){safeTasks(()=>{S.tasks[+b].pred=v||'-'});return update()}
+    const n=toNum(v);
+    if(c==='budget'&&v===''){t.budget=0;return update()}
+    if(v===''||Number.isNaN(n)||n<0)return bad('กรุณากรอกตัวเลขที่ไม่ติดลบ');
+    if(c==='dur'){if(n<1||n>3650)return bad('จำนวนวันต้องอยู่ระหว่าง 1–3650');t.dur=Math.round(n)}
+    else if(c==='pct'){if(n>100)return bad('% Complete ต้องไม่เกิน 100');t.pct=n}
+    else t.budget=n;
+    return update();
+  }
+  if(a==='pst'){const p=S.payments.find(x=>x.uid===b);const old={...p};p.status=v;touchCash(old,p);update();return toast(`${p.doc}: ${v}`,'ok')}
+  if(a==='ll'){S.llStatus[k.slice(3)]=v;return update()}
+  if(a==='cash'){
+    if(v===''){delete S.cashOv[b];return update()}
+    const n=toNum(v);if(!(n>=0))return bad('กรุณากรอกจำนวนเงินที่ถูกต้อง');
+    S.cashOv[b]=S.vatOn?n/(1+S.vat/100):n;return update();
+  }
+  const n=toNum(v);
+  if(v===''||!(n>=0))return bad('กรุณากรอกตัวเลขที่ไม่ติดลบ');
+  if(a==='pw')S.prelimW[b]=n;
+  else{
+    if(['adv','ret','vat','op'].includes(k)&&n>100)return bad('เปอร์เซ็นต์ต้องไม่เกิน 100');
+    S[k]=n;
+  }
+  update();
+});
+$('#fileCsv').addEventListener('change',async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{
+    const buf=await f.arrayBuffer();let text;
+    try{text=new TextDecoder('utf-8',{fatal:true}).decode(buf)}catch(_){text=new TextDecoder('windows-874').decode(buf)}
+    const msg=importCsv(text);closeModal();update();toast(msg,'ok');
+  }catch(err){toast('นำเข้าไม่สำเร็จ: '+err.message,'err')}
+});
+$('#fileJson').addEventListener('change',async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{const data=validState(JSON.parse(await f.text()));
+    ask('Import Backup','ข้อมูลปัจจุบันทั้งหมดจะถูกแทนด้วยไฟล์ '+esc(f.name),()=>{S=data;update();toast('นำเข้า Backup สำเร็จ','ok')});
+  }catch(err){toast('นำเข้าไม่สำเร็จ: '+err.message,'err')}
+});
+
+/* ============ เชื่อม Google Sheet ผ่าน /api (Vercel) ============ */
+const API=location.protocol.startsWith('http')?'/api':null;
+const UI_KEY='sida-hub-ui-v1';
+const UI_FIELDS=['tab','view','layers','fcCurve','leftW','collapsed','vatOn','critMode'];
+const APP_KEYS=['start','budgetPlan','funding','golive','hotel','baseline','cashOv','actualOv','prelimW','prelim','op','vo','llStatus'];
+const TASK_F=['name','owner','budget','refPred','dur','pct','crit','detail','note','pred','longLead','fix'];
+const TWO_F=['name','owner','status','prev','goal'];
+const LOG_F=['week','task','goal','planned','actual','output','blocker','decision','next','due','link'];
+const SYNC={mode:API?'loading':'offline',base:null,timer:0,inflight:false,again:false,err:'',savedAt:null,loadedAt:0};
+const newId=()=>crypto.randomUUID?crypto.randomUUID():'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,10);
+const clone=o=>o==null?o:JSON.parse(JSON.stringify(o));
+const truthyCell=v=>{const s=String(v??'').trim().toUpperCase();return !!s&&!['FALSE','N','NO','0','-','–'].includes(s)};
+
+/* ข้อมูลจากชีท → state ของแอป */
+function fromSheet(raw){
+  const d=defaults(), ui=readUi(), seed=Object.fromEntries(DATA.tasks.map(t=>[t.id,t]));
+  const ctl=Object.fromEntries(raw.control.map(c=>[c.taskId,c]));
+  const app=raw.appState||{}, st=raw.settings||{};
+  const s={...d,...ui};
+  s.groups=raw.groups.length?raw.groups.map(g=>({id:g.id,name:g.name})):d.groups;
+  s.tasks=raw.tasks.map(t=>{
+    const c=ctl[t.id]||{}, sd=seed[t.id]||{};
+    const pred=c.cpmPred||sd.pred||'-';
+    const fix=!t.startFormula?(t.start||sd.fix||''):(c.fixStart||(pred==='-'?(t.start||sd.fix||''):''));
+    return {id:t.id,name:t.name,dur:t.dur,pred,budget:t.budget,pkg:t.pkg||s.groups[0].id,pct:t.pct,fix,owner:t.owner,
+      crit:t.crit,detail:t.detail,note:t.note,refPred:t.refPred,longLead:c.longLead?truthyCell(c.longLead):LL_IDS.includes(t.id)};
+  });
+  s.log=raw.log.map(l=>({rid:l.rid||newId(),week:l.week,task:l.task,goal:l.goal,planned:l.planned,actual:l.actual,output:l.output,
+    blocker:l.blocker,decision:l.decision,next:l.next,due:l.due,link:l.link}));
+  s.two=raw.two.map(x=>({task:x.task,name:x.name,owner:x.owner,status:x.status,prev:x.prev,goal:x.goal}));
+  s.payments=raw.payments||[];
+  if(st.projectName)s.name=String(st.projectName);
+  const n=(k,def)=>{const v=Number(st[k]);return st[k]===''||st[k]==null||!Number.isFinite(v)?def:v};
+  s.vat=n('vatPercent',d.vat);s.adv=n('advancePercent',d.adv);s.ret=n('retentionPercent',d.ret);
+  APP_KEYS.forEach(k=>{if(app[k]!==undefined&&app[k]!=='')s[k]=app[k]});
+  s.cutoff=ui.cutoff||todayIso();
+  if(!app.baseline){try{s.baseline=snapshot(compute(s,runCPM(s.tasks,s.start)),'ค่าเริ่มต้นจากแผนในชีท')}catch(e){}}
+  const out=validState(s);
+  /* ส่วนที่ชีทยังไม่มี → ทำให้ base ว่าง เพื่อให้บันทึกครั้งแรกเขียนลงชีท (seed) */
+  const base=dataPart(out);
+  base.tasks.forEach(t=>{const c=ctl[t.id];if(!c||!c.cpmPred){t.pred=null;t.longLead=null}});
+  APP_KEYS.forEach(k=>{if(app[k]===undefined||app[k]==='')delete base.app[k]});
+  if(!raw.hasPayments)base.payments=null;
+  return {state:out,base};
+}
+/* ส่วนของ state ที่เก็บในชีท */
+function dataPart(s){
+  let es={};try{const c=runCPM(s.tasks,s.start);s.tasks.forEach(t=>es[t.id]=isoOf(dayNum(s.start)+c.map[t.id].es))}catch(e){}
+  return clone({
+    tasks:s.tasks.map(t=>({...Object.fromEntries(TASK_F.map(k=>[k,t[k]])),id:t.id,pkg:t.pkg,start:es[t.id]||''})),
+    groups:s.groups, two:s.two, log:s.log, payments:s.payments,
+    settings:{name:s.name,vat:s.vat,adv:s.adv,ret:s.ret,total:s.budgetPlan.reduce((a,x)=>a+x.amount,0)},
+    app:Object.fromEntries(APP_KEYS.map(k=>[k,s[k]]))
+  });
+}
+const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+/* เทียบ base กับปัจจุบัน → ส่งเฉพาะที่เปลี่ยน */
+function diff(b,c){
+  const p={tasks:{upsert:[],remove:[]},groups:{upsert:[],remove:[]},two:{upsert:[],remove:[]},log:{upsert:[],remove:[]},settings:{},appState:{}};
+  const gName=id=>c.groups.find(g=>g.id===id)?.name||'';
+  const bt=Object.fromEntries(b.tasks.map(t=>[t.id,t])), ct=new Set(c.tasks.map(t=>t.id));
+  for(const t of c.tasks){
+    const o=bt[t.id];
+    if(!o||o.pkg!==t.pkg){
+      if(o)p.tasks.remove.push(t.id);
+      p.tasks.upsert.push({id:t.id,pkg:t.pkg,isNew:true,fields:{...Object.fromEntries(TASK_F.map(k=>[k,t[k]])),start:t.start,pkgName:gName(t.pkg)}});
+      continue;
+    }
+    const f={};TASK_F.forEach(k=>{if(!same(o[k],t[k]))f[k]=t[k]});
+    if('fix' in f)f.start=t.start;   // ส่งวันเริ่มที่คำนวณได้ไปด้วย (ใช้เมื่อชีทเป็นวันกำหนดเอง)
+    if('pred' in f||'longLead' in f)f.pkgName=gName(t.pkg);
+    if(Object.keys(f).length)p.tasks.upsert.push({id:t.id,pkg:t.pkg,fields:f});
+  }
+  b.tasks.forEach(t=>{if(!ct.has(t.id))p.tasks.remove.push(t.id)});
+  const bg=Object.fromEntries(b.groups.map(g=>[g.id,g]));
+  c.groups.forEach(g=>{if(!bg[g.id]||bg[g.id].name!==g.name)p.groups.upsert.push(g)});
+  b.groups.forEach(g=>{if(!c.groups.some(x=>x.id===g.id))p.groups.remove.push(g.id)});
+  const keyed=(arr,key)=>Object.fromEntries(arr.map(x=>[x[key],x]));
+  const b2=keyed(b.two,'task'),c2=keyed(c.two,'task');
+  Object.values(c2).forEach(x=>{const o=b2[x.task];if(!o||TWO_F.some(k=>!same(o[k],x[k]))){const t=c.tasks.find(y=>y.id===x.task);
+    const pkg=t?.pkg||(x.task.match(/^[A-Za-z]+/)||[''])[0];p.two.upsert.push({...x,pkg,pkgName:gName(pkg)})}});
+  Object.keys(b2).forEach(k=>{if(!c2[k])p.two.remove.push(k)});
+  const bl=keyed(b.log,'rid'),cl=keyed(c.log,'rid');
+  Object.values(cl).forEach(x=>{const o=bl[x.rid];if(!o||LOG_F.some(k=>!same(o[k],x[k])))p.log.upsert.push(x)});
+  Object.keys(bl).forEach(k=>{if(!cl[k])p.log.remove.push(k)});
+  Object.keys(c.settings).forEach(k=>{if(!same(b.settings[k],c.settings[k]))p.settings[k]=c.settings[k]});
+  Object.keys(c.app).forEach(k=>{if(!same(b.app[k],c.app[k]))p.appState[k]=c.app[k]});
+  if(!same(b.payments,c.payments))p.payments=c.payments;
+  const empty=!p.tasks.upsert.length&&!p.tasks.remove.length&&!p.groups.upsert.length&&!p.groups.remove.length&&!p.two.upsert.length&&!p.two.remove.length
+    &&!p.log.upsert.length&&!p.log.remove.length&&!Object.keys(p.settings).length&&!Object.keys(p.appState).length&&!p.payments;
+  return empty?null:p;
+}
+function readUi(){try{return JSON.parse(localStorage.getItem(UI_KEY)||'{}')}catch(e){return {}}}
+function saveUi(){try{localStorage.setItem(UI_KEY,JSON.stringify(Object.fromEntries([...UI_FIELDS,'cutoff'].map(k=>[k,S[k]]))))}catch(e){}}
+function scheduleSync(ms=1200){if(SYNC.mode==='offline'||!SYNC.base)return;clearTimeout(SYNC.timer);SYNC.timer=setTimeout(syncNow,ms);if(!SYNC.inflight&&SYNC.mode!=='err'){SYNC.mode='pending';syncBadge()}}
+async function syncNow(){
+  if(!SYNC.base||SYNC.mode==='offline')return;
+  if(SYNC.inflight){SYNC.again=true;return}
+  S.log.forEach(l=>{if(!l.rid)l.rid=newId()});
+  const snap=dataPart(S), patch=diff(SYNC.base,snap);
+  if(!patch){SYNC.mode='ok';syncBadge();return}
+  SYNC.inflight=true;SYNC.mode='saving';syncBadge();
+  try{
+    const key=localStorage.getItem('sida-edit-key')||'';
+    const r=await fetch(API+'/save',{method:'POST',headers:{'Content-Type':'application/json','x-edit-key':key},body:JSON.stringify(patch)});
+    const j=await r.json().catch(()=>({error:'เซิร์ฟเวอร์ตอบกลับไม่ถูกต้อง'}));
+    if(r.status===401){const k=prompt('ใส่รหัสสำหรับบันทึกข้อมูล (EDIT_KEY)');if(k){localStorage.setItem('sida-edit-key',k);SYNC.inflight=false;return syncNow()}}
+    if(!r.ok)throw new Error(j.error||('HTTP '+r.status));
+    SYNC.base=snap;SYNC.mode='ok';SYNC.err='';SYNC.savedAt=new Date();
+  }catch(e){SYNC.mode='err';SYNC.err=e.message;toast('บันทึกลง Google Sheet ไม่สำเร็จ: '+e.message,'err')}
+  finally{SYNC.inflight=false;syncBadge();if(SYNC.again){SYNC.again=false;scheduleSync(300)}}
+}
+const pendingEdits=()=>SYNC.base&&(SYNC.inflight||!!diff(SYNC.base,dataPart(S)));
+async function loadSheet({quiet}={}){
+  const r=await fetch(API+'/data',{cache:'no-store'});
+  const j=await r.json().catch(()=>({error:'เซิร์ฟเวอร์ตอบกลับไม่ถูกต้อง'}));
+  if(!r.ok)throw new Error(j.error||('HTTP '+r.status));
+  const {state,base}=fromSheet(j);
+  UI_FIELDS.forEach(k=>{if(S&&S[k]!==undefined)state[k]=S[k]});
+  if(S)state.cutoff=S.cutoff;
+  S=state;SYNC.base=base;SYNC.mode='ok';SYNC.loadedAt=Date.now();SYNC.err='';
+  hist=[];lastSig=dataSig();render();syncBadge();
+  if(diff(base,dataPart(S)))scheduleSync(500);     // เขียนข้อมูลตั้งต้นที่ชีทยังไม่มี
+  if(!quiet)toast('โหลดข้อมูลจาก Google Sheet แล้ว','ok');
+}
+function syncBadge(){
+  const el=$('#syncBadge');if(!el)return;
+  const t=SYNC.savedAt?SYNC.savedAt.toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'}):'';
+  const v={loading:['sync-wait','loader','กำลังโหลดจากชีท…'],ok:['sync-ok','cloud-check',t?'บันทึกลงชีทแล้ว '+t:'เชื่อม Google Sheet แล้ว'],
+    pending:['sync-wait','cloud','มีการแก้ไข รอบันทึก…'],saving:['sync-wait','loader','กำลังบันทึกลงชีท…'],
+    err:['sync-err','cloud-alert','บันทึกไม่สำเร็จ · กดเพื่อลองใหม่'],offline:['sync-off','cloud-off','ออฟไลน์ · เก็บในเบราว์เซอร์นี้เท่านั้น']}[SYNC.mode];
+  el.className='sync '+v[0];el.title=SYNC.err||v[2];el.dataset.act=SYNC.mode==='err'?'syncRetry':'reloadSheet';
+  el.innerHTML=`<i data-lucide="${v[1]}"></i><span>${v[2]}</span>`;
+  if(window.lucide)lucide.createIcons();
+}
+ACT.syncRetry=()=>{SYNC.mode='pending';syncNow()};
+ACT.reloadSheet=()=>{
+  if(SYNC.mode==='offline')return toast('เปิดผ่าน Vercel เพื่อเชื่อม Google Sheet');
+  const go=()=>loadSheet().catch(e=>toast('โหลดจากชีทไม่สำเร็จ: '+e.message,'err'));
+  pendingEdits()?ask('โหลดข้อมูลจากชีทใหม่','ยังมีการแก้ไขที่ยังไม่ได้บันทึกลงชีท ถ้าโหลดใหม่ การแก้ไขนั้นจะหายไป',go):go();
+};
+ACT.reset=ACT.reloadSheet.bind(null);
+window.addEventListener('focus',()=>{
+  if(SYNC.mode==='ok'&&Date.now()-SYNC.loadedAt>60e3&&!pendingEdits()&&!$('#modal.show'))loadSheet({quiet:true}).catch(()=>{});
+});
+window.addEventListener('beforeunload',e=>{if(SYNC.base&&pendingEdits()){e.preventDefault();e.returnValue=''}});
+
+async function boot(){
+  S=load();
+  if(API){
+    render();syncBadge();
+    try{await loadSheet({quiet:true})}
+    catch(e){SYNC.mode='offline';SYNC.err=e.message;syncBadge();toast('เชื่อม Google Sheet ไม่ได้ ใช้ข้อมูลในเบราว์เซอร์แทน: '+e.message,'err')}
+  }else{render();syncBadge()}
+  lastSig=dataSig();
+  document.fonts?.ready.then(()=>charts.forEach(c=>c.update('none')));
+}
+boot();
+</script>
+</body>
+</html>
