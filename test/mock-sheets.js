@@ -71,7 +71,7 @@ export function createMock(fixture) {
 
   const server = http.createServer(async (req, res) => {
     const url = new URL(req.url, 'http://x');
-    const body = await new Promise(r => { let b = ''; req.on('data', c => b += c); req.on('end', () => r(b ? JSON.parse(b) : {})); });
+    const body = await new Promise(r => { const bufs = []; req.on('data', c => bufs.push(c)); req.on('end', () => { const b = Buffer.concat(bufs).toString('utf8'); r(b ? JSON.parse(b) : {}); }); });   // รวม Buffer ก่อนแปลง ไม่ให้อักษรไทยขาดกลางไบต์
     const ok = j => { res.writeHead(200, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(j)); };
     try {
       if (req.headers.authorization !== 'Bearer mock-token') { res.writeHead(401); return res.end('{"error":{"message":"no auth"}}'); }

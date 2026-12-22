@@ -12,12 +12,25 @@ export const TAB = {
   settings: 'HUB_Project_Settings',
   control: 'HUB_Task_Control',
   payments: 'HUB_Payments',   // สร้างอัตโนมัติถ้ายังไม่มี
-  appState: 'HUB_App_State'   // สร้างอัตโนมัติถ้ายังไม่มี
+  appState: 'HUB_App_State',  // สร้างอัตโนมัติถ้ายังไม่มี
+  meetings: 'HUB_Meetings'    // บันทึกการประชุม — 1 แถวต่อ 1 ครั้ง (สร้างอัตโนมัติถ้ายังไม่มี)
 };
 /* คอลัมน์ชีท Gantt (index เริ่ม 0) */
 export const G = { id: 0, name: 1, owner: 2, budget: 3, refPred: 4, start: 5, dur: 6, end: 7, pct: 8, crit: 9, detail: 10, note: 11 };
 export const CONTROL_HEAD = ['taskId', 'package', 'weight', 'budget', 'budgetBasis', 'cpmPred', 'longLead', 'fixStart'];
 export const LOG_HEAD = ['requestId', 'revision', 'week', 'taskId', 'goal', 'planned', 'actual', 'output', 'blocker', 'decision', 'nextAction', 'nextDue', 'evidence', 'approved', 'updatedAt', 'updatedBy'];
+/* บันทึกการประชุมเก็บเป็น JSON ต่อแถว; เซลล์รับได้ ≤ 50,000 ตัวอักษร จึงแบ่งเป็นหลายคอลัมน์ */
+export const MEET_CHUNKS = 6, MEET_CHUNK_LEN = 45000;
+export const MEET_HEAD = ['id', 'no', 'date', 'updatedAt', ...Array.from({ length: MEET_CHUNKS }, (_, i) => 'json' + (i + 1))];
+export function splitJson(text) {
+  const out = []; let i = 0;
+  while (i < text.length) {
+    let e = Math.min(i + MEET_CHUNK_LEN, text.length);
+    if (e < text.length) { const c = text.charCodeAt(e - 1); if (c >= 0xD800 && c <= 0xDBFF) e--; }   // ไม่ตัดกลางอักษร surrogate
+    out.push(text.slice(i, e)); i = e;
+  }
+  return out;
+}
 export const PAY_HEAD = ['uid', 'doc', 'type', 'pkg', 'no', 'month', 'value', 'advPct', 'retPct', 'vat', 'status'];
 
 let jwt;

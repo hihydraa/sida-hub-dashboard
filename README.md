@@ -17,6 +17,7 @@ Dashboard โครงการสีดา (Master Schedule / CPM / Forecast / 
 | 2 Week Target | `2 Week Target` | อ้างอิงด้วยรหัสงาน, งานใหม่แทรกใต้หัวกลุ่ม |
 | VAT / Advance / Retention / ชื่อโครงการ / งบรวม | `HUB_Project_Settings` | key/value และเพิ่ม `revision` ทุกครั้งที่บันทึก |
 | Payment (IPC) | `HUB_Payments` | สร้างแท็บให้อัตโนมัติ |
+| บันทึกการประชุมติดตามงาน (แท็บ ประชุม) | `HUB_Meetings` | สร้างแท็บให้อัตโนมัติ · 1 แถว = 1 ครั้ง เก็บเป็น JSON แบ่งคอลัมน์ `json1`–`json6` (รวมได้ราว 270,000 ตัวอักษรต่อครั้ง); Template วาระเก็บใน `HUB_App_State` |
 | Baseline, แผนงบ, ค่าที่ปรับเอง (Cash/Actual), สถานะ Long-lead ฯลฯ | `HUB_App_State` | สร้างแท็บให้อัตโนมัติ เก็บเป็น JSON |
 
 ค่าที่เป็นของแต่ละเครื่อง (แท็บที่เปิดอยู่, มุมมอง, Cut-Off Date, VAT on/off) เก็บในเบราว์เซอร์ ไม่เขียนลงชีท

@@ -1,10 +1,10 @@
 /* GET /api/data — อ่านข้อมูลทั้งหมดจาก Google Sheet ส่งให้ Dashboard */
-import { TAB, G, meta, getValues, rangeOf, serialToIso, isFormula, str, num, isGroupId, truthy, pctFromCell, send } from './_lib/sheets.js';
+import { TAB, G, MEET_CHUNKS, meta, getValues, rangeOf, serialToIso, isFormula, str, num, isGroupId, truthy, pctFromCell, send } from './_lib/sheets.js';
 
 export async function readAll() {
   const m = await meta();
   const has = t => !!m[t];
-  const tabs = [TAB.gantt, TAB.two, TAB.log, TAB.settings, TAB.control, TAB.payments, TAB.appState].filter(has);
+  const tabs = [TAB.gantt, TAB.two, TAB.log, TAB.settings, TAB.control, TAB.payments, TAB.appState, TAB.meetings].filter(has);
   const [vals, fx] = await Promise.all([
     getValues(tabs.map(t => rangeOf(t, 'A:Z'))),
     getValues([rangeOf(TAB.gantt, 'A:L')], 'FORMULA')
@@ -62,10 +62,15 @@ export async function readAll() {
     uid: str(x.uid), doc: str(x.doc), type: str(x.type), pkg: str(x.pkg), no: num(x.no), month: str(x.month),
     value: num(x.value), advPct: num(x.advPct), retPct: num(x.retPct), vat: num(x.vat), status: str(x.status)
   })).filter(x => x.uid);
+  /* บันทึกประชุม: รวม json1..jsonN กลับเป็นข้อมูล 1 ครั้งต่อแถว (ข้ามแถวที่อ่านไม่ได้) */
+  const meetings = table(TAB.meetings).map(x => {
+    const text = Array.from({ length: MEET_CHUNKS }, (_, i) => x['json' + (i + 1)]).map(v => (v == null ? '' : String(v))).join('');
+    try { const o = JSON.parse(text); return o && typeof o === 'object' && str(o.id) ? o : null; } catch { return null; }
+  }).filter(Boolean);
   const appState = {};
   table(TAB.appState).forEach(x => { const k = str(x.key); if (!k) return; try { appState[k] = JSON.parse(x.value); } catch { appState[k] = x.value; } });
 
-  return { groups, tasks, two, log, settings, control, payments, appState, hasPayments: has(TAB.payments), fetchedAt: new Date().toISOString() };
+  return { groups, tasks, two, log, settings, control, payments, appState, meetings, hasPayments: has(TAB.payments), hasMeetings: has(TAB.meetings), fetchedAt: new Date().toISOString() };
 }
 
 export default async function handler(req, res) {
