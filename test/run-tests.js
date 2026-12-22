@@ -47,5 +47,20 @@ try {
     assert.ok(j.revision >= 1);
     assert.ok(tab('HUB_App_State').some(r => r[0] === 'golive' && r[1] === 'K10'));
   });
+  await t('meetings: upsert, read back (incl. chunked big JSON), remove', async () => {
+    const big = { id: 'm1', no: 1, date: '2026-12-22', items: [{ title: 'วาระ', body: 'ก'.repeat(100000) + '😀' }], final: false };
+    await save({ meetings: { upsert: [big, { id: 'm2', no: 2, date: '2027-01-05', items: [] }] } });
+    let j = await (await fetch(s.url + '/api/data')).json();
+    assert.equal(j.hasMeetings, true); assert.equal(j.meetings.length, 2);
+    assert.deepEqual(j.meetings.find(x => x.id === 'm1'), big, 'chunked JSON round-trips');
+    await save({ meetings: { upsert: [{ id: 'm2', no: 2, date: '2027-01-05', items: [], final: true }] } });
+    j = await (await fetch(s.url + '/api/data')).json();
+    assert.equal(j.meetings.length, 2, 'upsert by id does not duplicate'); assert.equal(j.meetings.find(x => x.id === 'm2').final, true);
+    await save({ meetings: { remove: ['m1'] } });
+    j = await (await fetch(s.url + '/api/data')).json();
+    assert.deepEqual(j.meetings.map(x => x.id), ['m2']);
+    const r = await fetch(s.url + '/api/save', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ meetings: { upsert: [{ id: 'm9', no: 9, date: '2027-02-01', x: 'ข'.repeat(300000) }] } }) });
+    assert.equal(r.status, 413);
+  });
   console.log(`\n${n} tests passed`);
 } finally { s.close(); }

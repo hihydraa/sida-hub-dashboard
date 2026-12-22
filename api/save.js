@@ -2,9 +2,10 @@
    - ชีท Gantt: เขียนเฉพาะช่องที่ไม่ใช่สูตร; เพิ่ม/ลบแถวพร้อมแก้สูตรสรุปของกลุ่ม
    - HUB_Task_Control, 2 Week Target, HUB_Weekly_Log: upsert ตามรหัส
    - HUB_Project_Settings, HUB_App_State: key/value
-   - HUB_Payments: เขียนทั้งตาราง (แท็บของแอปเอง) */
+   - HUB_Payments: เขียนทั้งตาราง (แท็บของแอปเอง)
+   - HUB_Meetings: upsert ตามรหัสการประชุม (JSON ต่อแถว) */
 import {
-  TAB, G, CONTROL_HEAD, LOG_HEAD, PAY_HEAD, meta, ensureTabs, getValues, batchUpdate, writeValues, clearValues,
+  TAB, G, CONTROL_HEAD, LOG_HEAD, PAY_HEAD, MEET_HEAD, MEET_CHUNKS, MEET_CHUNK_LEN, splitJson, meta, ensureTabs, getValues, batchUpdate, writeValues, clearValues,
   rangeOf, cell, colLetter, isoToSerial, isFormula, str, isGroupId, readJsonBody, send, httpError
 } from './_lib/sheets.js';
 
@@ -247,6 +248,30 @@ async function syncPayments(list) {
   await writeValues([{ range: rangeOf(TAB.payments, 'A1'), values: [PAY_HEAD, ...list.map(x => PAY_HEAD.map(h => x[h] ?? ''))] }], 'RAW');
 }
 
+/* ---------- HUB_Meetings (1 แถว = 1 ครั้ง, JSON ทั้งก้อนแบ่งเป็นคอลัมน์ json1..jsonN) ---------- */
+async function syncMeetings(p, m, ctx) {
+  const up = p.meetings?.upsert || [], rm = p.meetings?.remove || [];
+  if (!up.length && !rm.length) return;
+  const [rows] = await getValues([rangeOf(TAB.meetings, 'A:Z')], 'FORMULA');
+  const g = new Grid(TAB.meetings, m[TAB.meetings], rows.length ? rows : [MEET_HEAD]);
+  rm.map(id => g.find(id)).filter(i => i > 0).sort((a, b) => b - a).forEach(i => g.remove(i));
+  await g.flush();
+  const vals = [];
+  let end = g.lastDataRow() + 1;
+  const now = new Date(Date.now() + 7 * 36e5).toISOString().replace('T', ' ').slice(0, 19); // เวลาไทย
+  for (const x of up) {
+    const id = str(x?.id); if (!id) continue;
+    const parts = splitJson(JSON.stringify(x));
+    if (parts.length > MEET_CHUNKS) throw httpError(413, `บันทึกประชุมครั้งที่ ${x.no} ใหญ่เกินไป (เกิน ${MEET_CHUNKS * MEET_CHUNK_LEN} ตัวอักษร) — ลดข้อความหรือแยกเป็นอีกครั้ง`);
+    let i = g.find(id);
+    if (i < 0) { i = end++; g.rows[i] = { v: [id] }; }
+    const row = [id, Number(x.no) || '', str(x.date), now, ...Array.from({ length: MEET_CHUNKS }, (_, k) => parts[k] ?? '')];
+    row.forEach((v, c) => putCell(vals, TAB.meetings, i, c, v));
+  }
+  await writeValues(vals, 'RAW');
+  ctx.summary.push(`Meetings: ${up.length} แก้ไข, ${rm.length} ลบ`);
+}
+
 export default async function handler(req, res) {
   if (req.method !== 'POST') return send(res, 405, { error: 'Method not allowed' });
   try {
@@ -257,13 +282,14 @@ export default async function handler(req, res) {
     if (!m[TAB.gantt]) throw httpError(400, 'ไม่พบแท็บ Gantt ในชีท');
     m = await ensureTabs(m, [
       { title: TAB.control, head: CONTROL_HEAD }, { title: TAB.log, head: LOG_HEAD }, { title: TAB.settings, head: ['key', 'value', 'note'] },
-      { title: TAB.appState, head: ['key', 'value', 'note'] }, { title: TAB.payments, head: PAY_HEAD }
+      { title: TAB.appState, head: ['key', 'value', 'note'] }, { title: TAB.payments, head: PAY_HEAD }, { title: TAB.meetings, head: MEET_HEAD }
     ]);
     const ctx = { summary: [], fixToControl: new Map(), user: str(p.user) || 'dashboard' };
     await syncGantt(p, m, ctx);
     await syncControl(p, m, ctx);
     if (m[TAB.two]) { await syncTwo(p, m, ctx); await syncTwoBudget(p, m); }
     await syncLog(p, m, ctx);
+    await syncMeetings(p, m, ctx);
     const out = {};
     const settings = Object.fromEntries(Object.entries(p.settings || {}).map(([k, v]) => [SETTING_KEYS[k] || k, v]));
     await syncKeyValue(TAB.settings, m, settings, { bumpRevision: true, out });

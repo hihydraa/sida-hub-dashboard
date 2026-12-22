@@ -2224,8 +2224,8 @@ $('#fileJson').addEventListener('change',async e=>{
 /* ============ เชื่อม Google Sheet ผ่าน /api (Vercel) ============ */
 const API=location.protocol.startsWith('http')?'/api':null;
 const UI_KEY='sida-hub-ui-v1';
-const UI_FIELDS=['tab','view','layers','fcCurve','leftW','collapsed','vatOn','critMode'];
-const APP_KEYS=['start','budgetPlan','funding','golive','hotel','baseline','cashOv','actualOv','prelimW','prelim','op','vo','llStatus'];
+const UI_FIELDS=['tab','view','layers','fcCurve','leftW','collapsed','vatOn','critMode','meetSel'];
+const APP_KEYS=['start','budgetPlan','funding','golive','hotel','baseline','cashOv','actualOv','prelimW','prelim','op','vo','llStatus','meetTpl','meetTplV'];
 const TASK_F=['name','owner','budget','refPred','dur','pct','crit','detail','note','pred','longLead','fix'];
 const TWO_F=['name','owner','status','prev','goal'];
 const LOG_F=['week','task','goal','planned','actual','output','blocker','decision','next','due','link'];
@@ -2252,6 +2252,7 @@ function fromSheet(raw){
     blocker:l.blocker,decision:l.decision,next:l.next,due:l.due,link:l.link}));
   s.two=raw.two.map(x=>({task:x.task,name:x.name,owner:x.owner,status:x.status,prev:x.prev,goal:x.goal}));
   s.payments=raw.payments||[];
+  s.meetings=cleanMeetings(raw.meetings);
   if(st.projectName)s.name=String(st.projectName);
   const n=(k,def)=>{const v=Number(st[k]);return st[k]===''||st[k]==null||!Number.isFinite(v)?def:v};
   s.vat=n('vatPercent',d.vat);s.adv=n('advancePercent',d.adv);s.ret=n('retentionPercent',d.ret);
@@ -2266,6 +2267,7 @@ function fromSheet(raw){
   base.tasks.forEach(t=>{if(fromTwo.has(t.id))t.budget=null});
   APP_KEYS.forEach(k=>{if(app[k]===undefined||app[k]==='')delete base.app[k]});
   if(!raw.hasPayments)base.payments=null;
+  if(!raw.hasMeetings)base.meetings=[];   // ชีทยังไม่มีแท็บประชุม → บันทึกครั้งแรกจะเขียนบันทึกที่มีในเบราว์เซอร์ลงชีท
   return {state:out,base};
 }
 /* ส่วนของ state ที่เก็บในชีท */
@@ -2273,7 +2275,7 @@ function dataPart(s){
   let es={};try{const c=runCPM(s.tasks,s.start);s.tasks.forEach(t=>es[t.id]=isoOf(dayNum(s.start)+c.map[t.id].es))}catch(e){}
   return clone({
     tasks:s.tasks.map(t=>({...Object.fromEntries(TASK_F.map(k=>[k,t[k]])),id:t.id,pkg:t.pkg,start:es[t.id]||''})),
-    groups:s.groups, two:s.two, log:s.log, payments:s.payments,
+    groups:s.groups, two:s.two, log:s.log, payments:s.payments, meetings:s.meetings,
     settings:{name:s.name,vat:s.vat,adv:s.adv,ret:s.ret,total:s.budgetPlan.reduce((a,x)=>a+x.amount,0)},
     app:Object.fromEntries(APP_KEYS.map(k=>[k,s[k]]))
   });
@@ -2281,7 +2283,7 @@ function dataPart(s){
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 /* เทียบ base กับปัจจุบัน → ส่งเฉพาะที่เปลี่ยน */
 function diff(b,c){
-  const p={tasks:{upsert:[],remove:[]},groups:{upsert:[],remove:[]},two:{upsert:[],remove:[]},log:{upsert:[],remove:[]},settings:{},appState:{}};
+  const p={tasks:{upsert:[],remove:[]},groups:{upsert:[],remove:[]},two:{upsert:[],remove:[]},log:{upsert:[],remove:[]},meetings:{upsert:[],remove:[]},settings:{},appState:{}};
   const gName=id=>c.groups.find(g=>g.id===id)?.name||'';
   const bt=Object.fromEntries(b.tasks.map(t=>[t.id,t])), ct=new Set(c.tasks.map(t=>t.id));
   for(const t of c.tasks){
@@ -2308,11 +2310,14 @@ function diff(b,c){
   const bl=keyed(b.log,'rid'),cl=keyed(c.log,'rid');
   Object.values(cl).forEach(x=>{const o=bl[x.rid];if(!o||LOG_F.some(k=>!same(o[k],x[k])))p.log.upsert.push(x)});
   Object.keys(bl).forEach(k=>{if(!cl[k])p.log.remove.push(k)});
+  const bm=keyed(b.meetings||[],'id'),cm=keyed(c.meetings||[],'id');
+  Object.values(cm).forEach(x=>{if(!same(bm[x.id],x))p.meetings.upsert.push(x)});
+  Object.keys(bm).forEach(k=>{if(!cm[k])p.meetings.remove.push(k)});
   Object.keys(c.settings).forEach(k=>{if(!same(b.settings[k],c.settings[k]))p.settings[k]=c.settings[k]});
   Object.keys(c.app).forEach(k=>{if(!same(b.app[k],c.app[k]))p.appState[k]=c.app[k]});
   if(!same(b.payments,c.payments))p.payments=c.payments;
   const empty=!p.tasks.upsert.length&&!p.tasks.remove.length&&!p.groups.upsert.length&&!p.groups.remove.length&&!p.two.upsert.length&&!p.two.remove.length
-    &&!p.log.upsert.length&&!p.log.remove.length&&!Object.keys(p.settings).length&&!Object.keys(p.appState).length&&!p.payments;
+    &&!p.log.upsert.length&&!p.log.remove.length&&!p.meetings.upsert.length&&!p.meetings.remove.length&&!Object.keys(p.settings).length&&!Object.keys(p.appState).length&&!p.payments;
   return empty?null:p;
 }
 function readUi(){try{return JSON.parse(localStorage.getItem(UI_KEY)||'{}')}catch(e){return {}}}
@@ -2343,7 +2348,7 @@ async function loadSheet({quiet}={}){
   const {state,base}=fromSheet(j);
   UI_FIELDS.forEach(k=>{if(S&&S[k]!==undefined)state[k]=S[k]});
   if(S)state.cutoff=S.cutoff;
-  if(S)['meetings','meetTpl','meetTplV','meetSel'].forEach(k=>{if(S[k]!==undefined)state[k]=S[k]});   // บันทึกประชุมเก็บในเบราว์เซอร์ ไม่อยู่ในชีท
+  if(S&&!j.hasMeetings)state.meetings=S.meetings;   // ชีทยังไม่มีแท็บประชุม → คงบันทึกในเบราว์เซอร์ไว้ แล้วส่งขึ้นชีทตอนบันทึก
   S=state;SYNC.base=base;SYNC.mode='ok';SYNC.loadedAt=Date.now();SYNC.err='';
   hist=[];lastSig=dataSig();render();syncBadge();
   if(diff(base,dataPart(S)))scheduleSync(500);     // เขียนข้อมูลตั้งต้นที่ชีทยังไม่มี
