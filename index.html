@@ -83,10 +83,121 @@ table.grid-t{border-collapse:collapse;width:100%}
 .field label{display:block;font-size:12px;color:var(--sub);margin-bottom:2px}
 .field input,.field select{width:100%;height:32px}
 .print-title{display:none}
+.print-only{display:none}
+.mt-doc{padding:20px 28px;max-width:1100px;margin:0 auto}
+.mt-people{margin-top:12px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:#F8FAFC}
+.mt-item{border-top:1px solid var(--line);margin-top:14px;padding-top:10px}
+.mt-h{font-size:15px;font-weight:600;color:var(--navy);margin:0}
+.mt-sub{font-weight:600;color:var(--sub);font-size:12.5px;margin-top:6px}
+.mt-lbl{font-weight:600;font-size:12.5px;margin-top:8px}
+.mt-area{width:100%;display:block;resize:vertical;line-height:1.5}
+.mt-text{white-space:pre-wrap}
+.mt-dots{border-bottom:1px dotted #94A3B8;height:22px}
+.mt-t th,.mt-t td{font-size:12px;padding:4px 6px}
+.mt-sign{display:flex;justify-content:space-around;gap:20px;margin-top:36px;text-align:center}
+.ex-doc{max-width:900px;margin:0 auto;background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px 28px;font-size:13px;line-height:1.6;color:#1E293B}
+.ex-hero{display:flex;gap:20px;align-items:center;background:linear-gradient(120deg,#0F2747,#1E3A5F 60%,#24507F);color:#fff;border-radius:10px;padding:16px 22px}
+.ex-eye{font-weight:600;font-size:10.5px;letter-spacing:.2em;opacity:.8}
+.ex-title{font-weight:800;font-size:21px;line-height:1.3;margin:3px 0 2px}
+.ex-sub{font-size:12px;opacity:.85}
+.ex-meta{flex:none;text-align:right;font-size:11.5px;line-height:1.45;opacity:.95}
+.ex-meta b{font-size:13.5px;font-weight:700}
+.ex-status{display:inline-block;margin-bottom:6px;border-radius:999px;padding:1px 10px;font-weight:700;font-size:11px;background:#FEF3C7;color:#92400E}
+.ex-status.ok{background:#CCFBF1;color:#0F766E}
+.ex-info{display:grid;grid-template-columns:1fr 1fr;gap:2px 24px;margin-top:12px;padding:8px 2px;border-bottom:1px solid var(--line);font-size:12.5px}
+.ex-irow{display:flex;gap:10px;padding:2px 0}.ex-irow.wide{grid-column:1/-1}
+.ex-irow>span{flex:none;width:92px;color:var(--sub)}
+.ex-irow>div{flex:1;min-width:0;font-weight:500}
+.ex-draft{background:#FEF3C7;color:#92400E;border-radius:999px;padding:0 8px;font-weight:600;font-size:11px}
+.ex-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:14px}
+@media(max-width:700px){.ex-kpis{grid-template-columns:repeat(2,1fr)}.ex-info{grid-template-columns:1fr}}
+.ex-kpi{border:1px solid var(--line);border-top:3px solid var(--c);border-radius:8px;padding:10px 14px;min-height:84px;display:flex;flex-direction:column;justify-content:space-between}
+.ex-kl{font-size:11.5px;color:var(--sub);font-weight:600}
+.ex-kv{font-weight:800;font-size:21px;line-height:1.25;color:var(--navy);white-space:nowrap}
+.ex-kv small{font-size:14px;color:var(--sub);font-weight:700}
+.ex-ks{font-size:11px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ex-pill{display:inline-block;vertical-align:middle;border-radius:999px;padding:0 7px;font-size:11px;font-weight:700;color:var(--c);background:color-mix(in srgb,var(--c) 13%,#fff)}
+.ex-h{font-weight:800;font-size:15px;color:var(--navy);border-left:4px solid #2563EB;padding-left:10px;margin:22px 0 8px;line-height:1.3}
+.ex-agenda{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px}
+@media(max-width:700px){.ex-agenda{grid-template-columns:1fr}}
+.ex-ag{display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-bottom:1px solid #F1F5F9;break-inside:avoid}
+.ex-num{flex:none;width:24px;height:24px;border-radius:6px;background:#2563EB;color:#fff;font:700 12.5px/24px Sarabun,sans-serif;text-align:center}
+.ex-agt{font-weight:600;color:var(--ink)}
+.ex-res{color:#334155;white-space:pre-wrap;font-size:12.5px}
+.ex-t{width:100%;border-collapse:collapse;font-size:12.5px}
+.ex-t th{text-align:left;color:var(--sub);font-weight:600;font-size:11.5px;padding:5px 6px;border-bottom:2px solid var(--line)}
+.ex-t td{padding:5px 6px;border-bottom:1px solid #F1F5F9;vertical-align:middle}
+.ex-t th.num{text-align:right}
+.ex-tot td{font-weight:700;background:#F8FAFC}
+.ex-bar{position:relative;height:8px;background:#E2E8F0;border-radius:6px}
+.ex-bar>div{height:100%;border-radius:6px}
+.ex-bar>i{position:absolute;top:-3px;width:2px;height:14px;background:#0F172A;margin-left:-1px}
+.ex-note{font-size:11.5px;color:var(--sub)}
+.ex-card{border:1px solid var(--line);border-left:5px solid var(--c);border-radius:10px;padding:10px 14px;break-inside:avoid}
+.ex-ce{font:600 11.5px Sarabun,sans-serif;color:var(--c)}
+.ex-ct{font:700 15px Sarabun,sans-serif;color:var(--navy);margin-bottom:4px}
+.ex-plain th{border-bottom:1px solid var(--line)}
+.ex-sign{display:flex;justify-content:space-around;gap:20px;margin-top:36px;text-align:center;font-size:12.5px}
+.ol-doc{margin-top:2px}
+.ol-item{padding:6px 0 8px;break-inside:auto}
+.ol-item+.ol-item{border-top:1px solid #EEF2F7}
+.ol-h{display:flex;align-items:center;gap:0;font-weight:700;font-size:14px;color:var(--navy);padding:2px 0 3px;break-after:avoid}
+.ol-hn{flex:none;width:2.2em}
+.ol-tools{display:flex;gap:3px;opacity:.3;margin-left:8px}.ol-item:hover .ol-tools{opacity:1}
+.ol-tools .btn{padding:2px 5px}
+.ol-body{cursor:text;border-radius:6px}.ol-body:hover{background:#F8FAFC}
+.ol-row{display:flex;padding:1px 0;line-height:1.6;font-size:12.75px;color:#334155;break-inside:avoid}
+.ol-row.d0{color:#1E293B}
+.ol-n{flex:none;color:#64748B;font-variant-numeric:tabular-nums}
+.ol-row.d0 .ol-n{color:#1E293B}
+.ol-t{flex:1;min-width:0}
+.ol-k{font-weight:600;color:#1E293B}
+.ol-due{color:var(--sub);font-size:12px}
+.ol-t select.edit{height:24px;font-size:12px;margin-left:6px}
+.ol-t .btn{padding:1px 5px;margin-left:2px}
+.ol-edit{width:100%;font-size:13.5px;line-height:1.6;white-space:pre;tab-size:2}
+.ol-add{font-size:12px;padding:2px 8px;margin:2px 0;color:var(--sub)}
+.cd-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:8px 0}
+@media(max-width:700px){.cd-grid{grid-template-columns:1fr}}
+.cd{min-width:0;border:1px solid var(--line);border-left:4px solid var(--c);border-radius:12px;padding:12px 16px;box-shadow:0 1px 3px rgba(15,23,42,.06);break-inside:avoid}
+.cd-eye{display:flex;align-items:center;gap:6px;font-weight:700;font-size:11.5px;color:var(--c)}
+.cd-pen{margin-left:auto;padding:1px 5px}
+.cd-title{font-weight:800;font-size:16px;color:var(--navy);line-height:1.35;margin:2px 0 6px}
+.cd-sub{font-weight:700;margin-top:4px}
+.cd-li{position:relative;padding-left:16px;line-height:1.6}
+.cd-li:before{content:'';position:absolute;left:4px;top:.65em;width:5px;height:5px;border-radius:50%;background:var(--ink)}
+.cd-mets{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-top:10px}
+.cd-met{background:#F1F5F9;border-radius:8px;padding:6px 10px}
+.cd-ml{font-size:11.5px;color:var(--sub)}
+.cd-mv{font-weight:800;font-size:18px;color:var(--c)}
+.cd-t{margin:6px 0 4px}.cd-t thead th{background:#F1F5F9}
+.ex-flag-b{display:inline-block;background:#FFE4E6;color:#BE123C;border-radius:999px;padding:0 8px;font-weight:700;font-size:12px}
+.ex-flag-w{color:#E11D48;font-weight:700}
+.ex-flag-o{color:#0F766E;font-weight:700}
+.ol-x{padding-left:2.2em;margin:4px 0 2px}
+.pg-sum{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:12.5px;padding:6px 10px;background:#F8FAFC;border:1px solid var(--line);border-radius:8px;margin:4px 0 6px}
+.pg-cap{font-weight:700;font-size:12px;margin:8px 0 2px;color:var(--navy)}
+.pg-t,.ac-t{font-size:12px;table-layout:fixed}
+.pg-crit{color:#E11D48;font-size:9px;margin-left:3px;vertical-align:middle}
+.pg-t th,.ac-t th{background:#F1F5F9;color:#475569;border-bottom:1px solid var(--line);white-space:nowrap}
+.pg-t td,.ac-t td{padding:4px 6px;vertical-align:middle;border-bottom:1px solid #EEF2F7}
+.pg-g td{background:#F8FAFC;font-weight:700;color:var(--navy);font-size:11.5px;padding:3px 6px}
+.pg-id{font-weight:700;white-space:nowrap}
+.pg-d,.pg-s{white-space:nowrap}
+.pg-own{word-break:break-word}
+.pg{display:flex;align-items:center;gap:6px}
+.pg-b{position:relative;flex:1;height:7px;background:#E2E8F0;border-radius:5px;min-width:40px}
+.pg-b>div{height:100%;border-radius:5px}
+.pg-b>i{position:absolute;top:-3px;width:2px;height:13px;background:#0F172A;margin-left:-1px}
+.pg-v{font-size:10.5px;color:var(--sub);white-space:nowrap;min-width:54px;text-align:right}
+.bg-t{max-width:560px}
+.ex-foot{display:flex;justify-content:space-between;border-top:1px solid var(--line);margin-top:16px;padding-top:6px;font-size:11px;color:var(--sub)}
 @page{size:A4 landscape;margin:8mm}
 @media print{
   body{background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact;font-size:12px}
   #topbar,#toasts,#modal,.no-print,.g-split{display:none!important}
+  .print-only{display:block}span.print-only{display:inline}
+  .mt-doc{padding:0;border:0;max-width:none}.ex-doc{border:0;padding:0;max-width:none}.ex-kpis{grid-template-columns:repeat(4,1fr)}.ex-agenda{grid-template-columns:1fr 1fr}.ex-h{break-after:avoid;margin-top:12px}.cd-grid{grid-template-columns:1fr 1fr}.ex-t td{padding:3px 6px}.ex-ag{padding:3px 0}.mt-item{break-inside:auto}.mt-h{break-after:avoid}
   main{padding:0!important;max-width:none!important}
   .print-title{display:block;margin-bottom:6px;border-bottom:2px solid var(--navy);padding-bottom:4px}
   .card{box-shadow:none}
@@ -215,6 +326,7 @@ body{font-size:14.5px;letter-spacing:.1px}
 .sync svg.lucide-loader{animation:spin 1.4s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
 @media print{.sync{display:none}}
 </style>
+<style id="pageStyle"></style>
 </head>
 <body>
 <header id="topbar">
@@ -254,7 +366,7 @@ const LL_IDS=['E8','G3','I3'];
 const BUDGET_PLAN=[{name:'ปั๊ม',amount:5e6},{name:'โรงแรม',amount:10e6},{name:'ซื้อรถ + เงินทุนหมุนเวียน',amount:15e6}];
 const FUNDING='ทุนตัวเอง 10 ล้านบาท + กำไรเดิมเดือนละ 5 แสนบาท ที่เหลือกู้';
 const TABS=[['dash','Dashboard','layout-dashboard'],['gantt','Master Schedule','gantt-chart'],['fc','Forecast','table'],
-  ['pay','Payment','receipt'],['pkg','กลุ่มงาน','package'],['strat','ติดตามงาน','target']];
+  ['pay','Payment','receipt'],['pkg','กลุ่มงาน','package'],['strat','ติดตามงาน','target'],['meet','ประชุม','users']];
 const T=(id,name,dur,pred,budget,pkg)=>({id,name,dur,pred,budget,pkg,pct:0,fix:'',owner:'',crit:false,detail:'',note:'',refPred:''});
 function defaults(){
   const tasks=DATA.tasks.map(t=>({...t,longLead:LL_IDS.includes(t.id)}));
@@ -262,7 +374,7 @@ function defaults(){
     vatOn:false,op:0,vo:0,prelim:0,prelimW:{},cashOv:{},actualOv:{},cutoff:todayIso(),
     tab:'dash',view:'month',layers:{scurve:false,arrows:false,bottom:true,crit:false},fcCurve:false,leftW:592,
     critMode:'excel',collapsed:{},llStatus:{},tasks,payments:[],log:DATA.log.map(x=>({...x})),two:DATA.two.map(x=>({...x})),
-    groups:DATA.groups.map(g=>({...g})),budgetPlan:BUDGET_PLAN.map(x=>({...x})),funding:FUNDING,golive:'K10',hotel:'I5'};
+    groups:DATA.groups.map(g=>({...g})),budgetPlan:BUDGET_PLAN.map(x=>({...x})),funding:FUNDING,golive:'K10',hotel:'I5',meetings:[],meetTpl:MEET_TPL.map(x=>({...x})),meetTplV:MEET_TPL_V,meetSel:''};
   s.baseline=snapshot(compute(s,runCPM(s.tasks,s.start)),'ค่าเริ่มต้นจากแผนใน Excel');
   return s;
 }
@@ -452,6 +564,7 @@ function validState(s){
     pkg:out.groups.some(x=>x.id===p.pkg)?p.pkg:out.groups[0].id,no:Number(p.no)||0,month:/^\d{4}-\d{2}$/.test(p.month)?p.month:out.start.slice(0,7),
     value:Number(p.value)||0,advPct:Number(p.advPct)||0,retPct:Number(p.retPct)||0,vat:Number(p.vat)||0,status:PAY_STATUS.includes(p.status)?p.status:'Draft'}));
   for(const k of ['adv','ret','vat','total','op','vo','prelim','leftW'])out[k]=Number(out[k])||0;
+  out.meetings=cleanMeetings(s.meetings);out.meetTpl=s.meetTplV===MEET_TPL_V?cleanTpl(s.meetTpl):MEET_TPL.map(x=>({...x}));out.meetTplV=MEET_TPL_V;out.meetSel=String(s.meetSel??'');
   runCPM(out.tasks,out.start);
   return out;
 }
@@ -461,7 +574,7 @@ function load(){
   return defaults();
 }
 let storeWarned=false;
-const DATA_KEYS=['name','tasks','groups','payments','log','two','budgetPlan','funding','golive','hotel','llStatus','adv','ret','vat','op','vo','prelim','prelimW','cashOv','actualOv','baseline','start'];
+const DATA_KEYS=['meetings','meetTpl','name','tasks','groups','payments','log','two','budgetPlan','funding','golive','hotel','llStatus','adv','ret','vat','op','vo','prelim','prelimW','cashOv','actualOv','baseline','start'];
 const dataSig=()=>JSON.stringify(DATA_KEYS.map(k=>S[k]));
 let hist=[], lastSig=null;
 function undo(){
@@ -1061,6 +1174,542 @@ function viewStrat(){
   table('รายละเอียดและหมายเหตุรายกิจกรรม','กดรหัสเพื่อแก้ไข',['รหัส','รายละเอียด','หมายเหตุ'],
     S.tasks.map((t,i)=>[t,i]).filter(([t])=>t.detail||t.note).map(([t,i])=>`<tr><td><button class="btn" data-act="info" data-i="${i}">${esc(t.id)}<span class="no-print"> ✎</span></button></td><td>${linkify(t.detail)}</td><td>${linkify(t.note)}</td></tr>`).join(''));
 }
+/* ============ แท็บ 7: ประชุมติดตามงาน (ทุก 2 สัปดาห์) ============ */
+const TH_MF=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+const fullDate=iso=>{if(!iso)return '–';const [y,m,d]=iso.split('-').map(Number);return `${d} ${TH_MF[m-1]} ${y+543}`};
+const MEET_CYCLE=14;
+const ACT_STATUS=['ยังไม่เริ่ม','กำลังดำเนินการ','เสร็จแล้ว','ยกเลิก'];
+const actOpen=a=>a.status!=='เสร็จแล้ว'&&a.status!=='ยกเลิก';
+const MEET_AUTO=[['','— ไม่มี (พิมพ์หัวข้อย่อยเอง) —'],['progress','ตารางความคืบหน้า + งานล่าช้า (มีกราฟ)'],['budget','ตารางงบประมาณและการเบิกจ่าย'],
+  ['actions','ตารางสรุปมอบหมายงาน (ติดตามสถานะได้)'],['results','ตารางสรุปผลการประชุม + การ์ดสรุป'],['prev','รายการงานที่ยกมาจากครั้งก่อน'],['overall','สรุปความคืบหน้าแบบย่อ (3 บรรทัด)']];
+const MEET_TPL_V=3;
+const MEET_TPL=[
+  {title:'เรื่องที่ประธานแจ้งเพื่อทราบ',auto:'',body:''},
+  {title:'สรุปความก้าวหน้าของงาน',auto:'progress',body:'ระบบติดตามความคืบหน้า : https://sida-hub-dashboard.vercel.app/\nระบบงบประมาณ : https://sida-procurement-hub.userbaby555.chatgpt.site/'},
+  {title:'ติดตามงาน',auto:'',body:'ฟาร์ม\nพล\nหมวย'},
+  {title:'งบประมาณและการเบิกจ่าย',auto:'budget',body:''},
+  {title:'สรุปมอบหมายงาน',auto:'actions',body:''},
+  {title:'เรื่องอื่นๆ',auto:'',body:''},
+  {title:'สรุปผลการประชุม',auto:'results',body:''}];
+const isoOk=v=>/^\d{4}-\d{2}-\d{2}$/.test(String(v||''));
+function cleanMeetings(list){
+  const str=v=>String(v??''), autos=MEET_AUTO.map(a=>a[0]);
+  return (Array.isArray(list)?list:[]).filter(m=>m&&isoOk(m.date)).map((m,i)=>({
+    id:str(m.id||'m'+i).replace(/[^\w-]/g,'')||'m'+i,no:Math.max(1,Math.round(Number(m.no))||i+1),date:m.date,time:str(m.time),place:str(m.place),
+    chair:str(m.chair),recorder:str(m.recorder),attendees:str(m.attendees),absent:str(m.absent),
+    from:isoOk(m.from)?m.from:isoOf(dayNum(m.date)-MEET_CYCLE),to:isoOk(m.to)?m.to:isoOf(dayNum(m.date)-1),
+    next:isoOk(m.next)?m.next:'',nextTime:str(m.nextTime),final:!!m.final,snap:m.snap&&typeof m.snap==='object'?m.snap:null,
+    title:str(m.title),
+    cards:(Array.isArray(m.cards)?m.cards:[]).map(c=>({kind:CARD_KIND.some(k=>k[0]===c.kind)?c.kind:'discuss',tag:str(c.tag),title:str(c.title),body:str(c.body),metrics:str(c.metrics)})),
+    rows:(Array.isArray(m.rows)?m.rows:[]).map(r=>({code:str(r.code),name:str(r.name),tool:str(r.tool),kpi:str(r.kpi),note:str(r.note),flag:ROW_FLAG.some(f=>f[0]===r.flag)?r.flag:'',owner:str(r.owner),due:isoOk(r.due)?r.due:'',
+      status:RES_STATUS.some(x=>x[0]===r.status)?r.status:({ok:'เสร็จแล้ว',bad:'ไม่อนุมัติ',warn:'รอดำเนินการ'}[r.flag]||'กำลังดำเนินการ')})),
+    items:(Array.isArray(m.items)?m.items:[]).map(x=>({title:str(x.title),auto:autos.includes(x.auto)?x.auto:'',body:x.body!=null?str(x.body):[x.discussion,x.resolution].map(str).filter(Boolean).join('\n')})),
+    actions:(Array.isArray(m.actions)?m.actions:[]).map(a=>({desc:str(a.desc),task:str(a.task),owner:str(a.owner),due:isoOk(a.due)?a.due:'',
+      status:ACT_STATUS.includes(a.status)?a.status:ACT_STATUS[0],from:Math.max(1,Math.round(Number(a.from))||1),update:str(a.update)}))}));
+}
+function cleanTpl(list){
+  const autos=MEET_AUTO.map(a=>a[0]);
+  const out=(Array.isArray(list)?list:[]).map(x=>({title:String(x?.title??'').trim(),auto:autos.includes(x?.auto)?x.auto:'',body:String(x?.body??'')})).filter(x=>x.title);
+  return out.length?out:MEET_TPL.map(x=>({...x}));
+}
+const meetSorted=()=>S.meetings.slice().sort((a,b)=>a.date.localeCompare(b.date)||a.no-b.no);
+const meetPrev=m=>meetSorted().filter(x=>x!==m&&(x.date<m.date||(x.date===m.date&&x.no<m.no))).pop()||null;
+const curMeet=()=>S.meetings.find(m=>m.id===S.meetSel)||null;
+
+/* เก็บข้อมูลจากแผน ณ วันประชุม (ข้อมูลในบันทึกจะคงที่ จนกว่าจะกด “ดึงข้อมูลล่าสุด”) */
+function meetSnapshot(m){
+  const Mm=compute({...S,cutoff:m.date},runCPM(S.tasks,S.start));
+  const f=dayNum(m.from), t=dayNum(m.to), d=dayNum(m.date), n2=d+MEET_CYCLE-1;
+  const st=r=>r.t.pct>=100?'เสร็จแล้ว':(Mm.cut<r.es&&!r.t.pct)?'ยังไม่เริ่ม':r.t.pct+0.5<r.planPct?'ล่าช้า':r.t.pct>r.planPct+0.5?'เร็วกว่าแผน':'ตามแผน';
+  const row=r=>({id:r.t.id,name:r.t.name,owner:r.t.owner,pkg:r.t.pkg,es:isoOf(r.es),ef:isoOf(r.ef),plan:Math.round(r.planPct),pct:r.t.pct,st:st(r),crit:r.crit});
+  const saved=M;let chk=[];try{M=Mm;chk=checks()}finally{M=saved}
+  const logs=S.log.filter(l=>l.week&&l.week>=m.from&&l.week<=m.to);
+  const pays=S.payments.map(ipc), sumBy=st=>pays.filter(p=>p.status===st).reduce((a,p)=>a+p.net,0);
+  return {at:todayIso(),plan:round2(Mm.planNow),actual:round2(Mm.actualNow),golive:Mm.golive==null?'':isoOf(Mm.golive),hotel:Mm.hotel==null?'':isoOf(Mm.hotel),
+    end:isoOf(Mm.end),crit:Mm.critCount,budget:S.total,ev:Math.round(Mm.ev),
+    groups:S.groups.map(g=>({id:g.id,name:g.name})),
+    done:Mm.rows.filter(r=>r.es<=t&&r.ef>=f||(r.t.pct>=100&&r.ef>=f&&r.ef<=t)).map(row),
+    late:Mm.rows.filter(r=>r.t.pct<100&&r.t.pct+0.5<r.planPct).map(row),
+    next:Mm.rows.filter(r=>r.t.pct<100&&r.es<=n2&&r.ef>=d).map(row),
+    two:S.two.map(x=>({task:x.task,name:x.name||S.tasks.find(y=>y.id===x.task)?.name||'',owner:x.owner,goal:x.goal,status:x.status})),
+    logs:logs.map(l=>({week:l.week,task:l.task,planned:l.planned,actual:l.actual,output:l.output,blocker:l.blocker,decision:l.decision})),
+    checks:chk,
+    pay:{paid:sumBy('จ่ายแล้ว'),wait:sumBy('รออนุมัติ'),draft:sumBy('Draft'),nWait:pays.filter(p=>p.status==='รออนุมัติ').length,
+      list:pays.filter(p=>p.status!=='จ่ายแล้ว').map(p=>({doc:p.doc,pkg:p.pkg,month:p.month,net:p.net,status:p.status}))},
+    plan2:S.budgetPlan.map(x=>({...x})),gp:groupProg(Mm)};
+}
+function meetForm(id){
+  const old=id?S.meetings.find(m=>m.id===id):null;
+  const last=meetSorted().pop();
+  let m=old;
+  if(!m){
+    const date=last?(last.next||isoOf(dayNum(last.date)+MEET_CYCLE)):todayIso();
+    m={no:last?Math.max(...S.meetings.map(x=>x.no))+1:1,date,time:last?.nextTime||last?.time||'10:00',place:last?.place||'',chair:last?.chair||'',recorder:last?.recorder||'',
+      attendees:last?.attendees||'',absent:'',title:last?.title||'',from:last?last.date:isoOf(dayNum(date)-MEET_CYCLE),to:isoOf(dayNum(date)-1),next:''};
+  }
+  formModal(old?`แก้ไขข้อมูลการประชุมครั้งที่ ${old.no}`:'สร้างวาระการประชุมใหม่',[
+    {n:'title',l:'ชื่อรายงาน (ต่อท้ายด้วยวันที่ประชุมอัตโนมัติ เช่น 21.12.69)',v:m.title||'รายงานติดตาม ความคืบหน้า KCK',wide:true},
+    {n:'no',l:'ครั้งที่',v:m.no,type:'number',attr:'min="1"'},{n:'date',l:'วันที่ประชุม',v:m.date,type:'date'},
+    {n:'time',l:'เวลา',v:m.time},{n:'place',l:'สถานที่ / ช่องทาง (เช่น Google Meet)',v:m.place},
+    {n:'from',l:'ช่วงติดตามผลงาน ตั้งแต่',v:m.from,type:'date'},{n:'to',l:'ถึง',v:m.to,type:'date'},
+    {n:'chair',l:'ประธานการประชุม',v:m.chair},{n:'recorder',l:'ผู้บันทึกการประชุม',v:m.recorder},
+    {n:'attendees',l:'ผู้เข้าร่วมประชุม (ขึ้นบรรทัดใหม่ทีละคน: ชื่อ – ตำแหน่ง)',v:m.attendees,type:'area',wide:true},
+    {n:'absent',l:'ผู้ไม่เข้าร่วมประชุม / ลา',v:m.absent,type:'area',wide:true},
+    {n:'next',l:'ประชุมครั้งถัดไป (ว่าง = อีก 14 วัน)',v:m.next,type:'date'},{n:'nextTime',l:'เวลาครั้งถัดไป',v:m.nextTime||''},
+    ...(old||!last?[]:[{n:'carry',l:'ยกหัวข้อย่อยของวาระ “ติดตามงาน …” จากครั้งก่อนมาแก้ต่อ',v:true,type:'check',wide:true}])],d=>{
+    const no=Math.round(toNum(d.no));
+    if(!(no>=1))return 'ครั้งที่ต้องเป็นตัวเลขตั้งแต่ 1';
+    if(!isoOk(d.date))return 'กรุณาเลือกวันที่ประชุม';
+    if(!isoOk(d.from)||!isoOk(d.to)||d.from>d.to)return 'ช่วงติดตามผลงานไม่ถูกต้อง';
+    if(S.meetings.some(x=>x!==old&&x.no===no))return `มีการประชุมครั้งที่ ${no} อยู่แล้ว`;
+    const {carry,...rest}=d, head={...rest,no};
+    if(old){Object.assign(old,head);return}
+    const nm={id:'m'+Date.now(),...head,final:false,cards:[],rows:[],items:cleanTpl(S.meetTpl).map(x=>{const p=carry&&!x.body&&!x.auto&&/^ติดตาม/.test(x.title)&&last.items.find(y=>y.title.replace(/\s/g,'')===x.title.replace(/\s/g,''));return {...x,body:p?p.body:x.body}}),actions:[]};
+    const prev=last;
+    if(prev)nm.actions=prev.actions.filter(actOpen).map(a=>({...a}));
+    nm.snap=meetSnapshot(nm);
+    S.meetings.push(nm);S.meetSel=nm.id;S.tab='meet';
+  },{note:old?'':`ระบบจะใช้ template วาระ ${cleanTpl(S.meetTpl).length} ข้อ ดึงข้อมูลแผนงาน ณ วันประชุม และยกเป้าหมายที่ยังไม่เสร็จจากครั้งก่อน${last?` (ครั้งที่ ${last.no}: ${last.actions.filter(actOpen).length} รายการ)`:''}มาให้อัตโนมัติ`});
+}
+function meetItemForm(i){
+  const m=curMeet(), old=i==null?null:m.items[i];
+  formModal(old?`แก้ไขวาระที่ ${i+1}`:'เพิ่มวาระ',[
+    {n:'title',l:'หัวข้อวาระ (เช่น ติดตามงาน พล)',v:old?.title||'',wide:true},
+    {n:'body',l:'หัวข้อย่อย ทีละบรรทัด (ย่อหน้า 2 ช่องว่าง = ระดับถัดไป)',v:old?.body||'',type:'area',wide:true,attr:'rows="6"'},
+    {n:'auto',l:'รายการอัตโนมัติต่อท้ายวาระ',v:old?.auto||'',type:'select',options:MEET_AUTO,wide:!!old},
+    ...(old?[]:[{n:'pos',l:'แทรกเป็นวาระที่',v:Math.max(1,m.items.length),type:'number',attr:`min="1" max="${m.items.length+1}"`}])],d=>{
+    if(!d.title)return 'กรุณากรอกหัวข้อวาระ';
+    const body=$('#gForm').elements.body.value.replace(/\s+$/,'');
+    if(old){old.title=d.title;old.auto=d.auto;old.body=body;return}
+    const pos=clamp(Math.round(toNum(d.pos))||m.items.length+1,1,m.items.length+1);
+    m.items.splice(pos-1,0,{title:d.title,auto:d.auto,body});
+  },{onDelete:old?()=>ask('ลบวาระ',`ลบวาระที่ ${i+1} “${esc(old.title)}”?`,()=>{m.items.splice(i,1);meetEdit=-1;update()}):null});
+}
+function actionForm(i){
+  const m=curMeet(), old=i==null?null:m.actions[i];
+  const a=old||{desc:'',task:'',owner:'',due:m.next||isoOf(dayNum(m.date)+MEET_CYCLE),status:ACT_STATUS[0],from:m.no,update:''};
+  formModal(old?'แก้ไขงานที่มอบหมาย':'เพิ่มงานที่มอบหมาย (Action Item)',[
+    {n:'desc',l:'เรื่อง / งานที่ต้องทำ',v:a.desc,type:'area',wide:true},
+    {n:'task',l:'กิจกรรมใน Master Schedule (ถ้ามี)',v:a.task,type:'select',options:[['','— ไม่ระบุ —'],...taskOpts()],wide:true},
+    {n:'owner',l:'ผู้รับผิดชอบ (ว่าง = ตามกิจกรรม)',v:a.owner},{n:'due',l:'กำหนดเสร็จ',v:a.due,type:'date'},
+    {n:'status',l:'สถานะ',v:a.status,type:'select',options:ACT_STATUS},{n:'from',l:'มอบหมายในการประชุมครั้งที่',v:a.from,type:'number',attr:'min="1"'},
+    {n:'update',l:'ความคืบหน้า / หมายเหตุ',v:a.update,type:'area',wide:true}],d=>{
+    if(!d.desc)return 'กรุณากรอกเรื่องที่มอบหมาย';
+    const owner=d.owner||S.tasks.find(t=>t.id===d.task)?.owner||'';
+    const next={...d,owner,from:Math.max(1,Math.round(toNum(d.from))||m.no)};
+    if(old)m.actions[i]=next;else m.actions.push(next);
+  },{onDelete:old?()=>ask('ลบงานที่มอบหมาย',`ลบ “${esc(old.desc)}”?`,()=>{m.actions.splice(i,1);update()}):null});
+}
+function meetTplForm(){
+  const tpl=cleanTpl(S.meetTpl), rows=[...tpl,{title:'',auto:'',body:''},{title:'',auto:'',body:''}];
+  formModal('ออกแบบ Template วาระการประชุมติดตามงาน',rows.flatMap((x,i)=>[
+    {n:'t'+i,l:`วาระที่ ${i+1}${i>=tpl.length?' (เพิ่มใหม่)':''}`,v:x.title},{n:'a'+i,l:'รายการอัตโนมัติ',v:x.auto,type:'select',options:MEET_AUTO},
+    {n:'b'+i,l:'หัวข้อย่อยตั้งต้น (ถ้ามี)',v:x.body,type:'area',wide:true}]),()=>{
+    const el=$('#gForm').elements;
+    S.meetTpl=cleanTpl(rows.map((_,i)=>({title:el['t'+i].value.trim(),auto:el['a'+i].value,body:el['b'+i].value.replace(/\s+$/,'')})));
+  },{note:'ลบวาระ = ล้างหัวข้อให้ว่าง · ใช้กับการประชุมที่สร้างใหม่เท่านั้น · วาระ “ติดตามงาน …” ที่ไม่มีหัวข้อย่อยตั้งต้น จะยกหัวข้อย่อยจากครั้งก่อนมาให้แก้ต่อ'});
+}
+
+/* --- ส่วนแสดงข้อมูลอัตโนมัติใต้แต่ละวาระ --- */
+const miniT=(head,rows,empty='ไม่มีรายการ')=>`<div class="scroll-x" style="overflow-x:auto;margin:6px 0"><table class="grid-t mt-t"><thead><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.length?rows.join(''):`<tr><td colspan="${head.length}" style="color:var(--sub)">${empty}</td></tr>`}</tbody></table></div>`;
+const stBadge=s=>`<span class="badge ${{'เสร็จแล้ว':'b-ok','เร็วกว่าแผน':'b-ok','ล่าช้า':'b-bad','ยังไม่เริ่ม':'b-gray','ตามแผน':'b-vat'}[s]||'b-gray'}">${esc(s)}</span>`;
+const dShort=iso=>iso?dLabel(dayNum(iso)):'–';
+function actRows(m,list,edit){
+  return list.map(([a,i])=>{
+    const late=actOpen(a)&&a.due&&a.due<m.date;
+    return `<tr><td class="num">${i+1}</td><td style="min-width:220px">${esc(a.desc)}${a.update?`<div style="color:var(--sub);font-size:12.5px">ความคืบหน้า: ${esc(a.update)}</div>`:''}</td><td><b>${esc(a.task)||'–'}</b></td><td>${esc(a.owner)||'–'}</td>
+      <td style="white-space:nowrap">${dShort(a.due)}${late?' <span class="badge b-bad">เลยกำหนด</span>':''}</td><td class="num">${a.from}</td>
+      <td style="white-space:nowrap">${edit?`<select class="edit no-print" data-k="ma.${i}" aria-label="สถานะงานที่ ${i+1}">${opt(ACT_STATUS,a.status)}</select><span class="print-only">${esc(a.status)}</span>`:esc(a.status)}</td>
+      ${edit?`<td class="no-print" style="white-space:nowrap"><button class="btn" data-act="actForm" data-v="${i}" aria-label="แก้ไข"><i data-lucide="pencil"></i></button></td>`:''}</tr>`}).join('');
+}
+function autoBlock(m,key){
+  const s=m.snap;if(!s&&key!=='prev'&&key!=='actions')return '';
+  const gName=id=>s.groups.find(g=>g.id===id)?.name||'';
+  const taskT=(rows,showOwner=true)=>{
+    let out=[],g=null;
+    rows.forEach(r=>{if(r.pkg!==g){g=r.pkg;out.push(`<tr><td colspan="7" style="background:#F1F5F9;font-weight:600;color:var(--navy)">${esc(g)} ${esc(gName(g))}</td></tr>`)}
+      out.push(`<tr><td><b>${esc(r.id)}</b>${r.crit?' <span class="badge b-bad">วิกฤต</span>':''}</td><td style="min-width:200px">${esc(r.name)}</td>${showOwner?`<td>${esc(r.owner)||'–'}</td>`:''}<td style="white-space:nowrap">${dShort(r.es)} – ${dShort(r.ef)}</td><td class="num">${r.plan}%</td><td class="num">${+r.pct}%</td><td>${stBadge(r.st)}</td></tr>`)});
+    return out;
+  };
+  const head=['รหัส','กิจกรรม','ผู้รับผิดชอบ','ช่วงแผน','แผน','จริง','สถานะ'];
+  const box=html=>`<div class="mt-auto">${html}</div>`;
+  if(key==='prev'){
+    const list=m.actions.map((a,i)=>[a,i]).filter(([a])=>a.from<m.no);
+    return box(miniT(['#','เรื่องที่มอบหมาย','กิจกรรม','ผู้รับผิดชอบ','กำหนด','ครั้งที่','สถานะ','<span class="no-print">แก้ไข</span>'],[actRows(m,list,true)],'ไม่มีงานค้างจากการประชุมครั้งก่อน'));
+  }
+  if(key==='actions'){
+    const list=m.actions.map((a,i)=>[a,i]).filter(([a])=>a.from>=m.no);
+    const nx=m.next||isoOf(dayNum(m.date)+MEET_CYCLE);
+    return box(miniT(['#','เรื่องที่มอบหมาย','กิจกรรม','ผู้รับผิดชอบ','กำหนด','ครั้งที่','สถานะ','<span class="no-print">แก้ไข</span>'],[actRows(m,list,true)],'ยังไม่มีงานที่มอบหมายในครั้งนี้')+
+      `<div class="no-print" style="margin:4px 0 8px"><button class="btn pri" data-act="actForm"><i data-lucide="plus"></i>เพิ่มงานที่มอบหมาย</button></div>
+      <div style="padding:8px 10px;background:var(--edit-bg);border-radius:8px"><b>กำหนดประชุมครั้งถัดไป (ครั้งที่ ${m.no+1}):</b> ${fullDate(nx)}${m.nextTime?` เวลา ${esc(m.nextTime)}`:''}${m.place?` ณ ${esc(m.place)}`:''}</div>`);
+  }
+  if(key==='overall'){
+    const dlt=s.actual-s.plan, cls=dlt>1?'b-ok':dlt<-1?'b-bad':'b-vat';
+    const tile=(l,v,sub='')=>`<div class="card keep" style="padding:8px 12px"><div style="color:var(--sub);font-size:12px">${l}</div><div class="font-head" style="font-size:18px;font-weight:700;color:var(--navy)">${v}</div>${sub}</div>`;
+    return box(`<div class="grid grid-cols-2 md:grid-cols-5 print:grid-cols-5 gap-2" style="margin:6px 0">${tile('แผนสะสม ณ วันประชุม',pct(s.plan,1))}${tile('ผลจริงสะสม',pct(s.actual,1),`<span class="badge ${cls}">${dlt>=0?'+':''}${dlt.toFixed(1)}% เทียบแผน</span>`)}
+      ${tile('GO-LIVE ตามแผน',dShort(s.golive))}${tile('เปิดโรงแรม',dShort(s.hotel))}${tile('งานล่าช้ากว่าแผน',s.late.length+' งาน',`<span style="font-size:12px;color:var(--sub)">วิกฤต ${s.crit} กิจกรรม</span>`)}</div>`);
+  }
+  if(key==='done'){
+    const logs=s.logs.map(l=>`<tr><td style="white-space:nowrap">${dShort(l.week)}</td><td><b>${esc(l.task)}</b></td><td class="num">${+l.planned}%</td><td class="num">${+l.actual}%</td><td>${esc([l.output,l.blocker].filter(Boolean).join(' · '))||'–'}</td></tr>`);
+    return box(`<div class="mt-sub">กิจกรรมที่อยู่ในช่วง ${dShort(m.from)} – ${dShort(m.to)} (${s.done.length} รายการ)</div>`+miniT(head,taskT(s.done),'ไม่มีกิจกรรมในช่วงนี้')+
+      (logs.length?`<div class="mt-sub">Weekly Log ในช่วงนี้</div>`+miniT(['สัปดาห์','รหัส','แผน','จริง','ผลงาน / ปัญหา'],logs):''));
+  }
+  if(key==='issues'){
+    const bl=s.logs.filter(l=>l.blocker||l.decision).map(l=>`<tr><td><b>${esc(l.task)}</b></td><td>${esc(l.blocker)||'–'}</td><td>${esc(l.decision)||'–'}</td></tr>`);
+    return box(`<div class="mt-sub">งานที่ล่าช้ากว่าแผน (${s.late.length})</div>`+miniT(head,taskT(s.late),'ไม่มีงานล่าช้า')+
+      (bl.length?`<div class="mt-sub">ปัญหา / เรื่องที่ต้องตัดสินใจ จาก Weekly Log</div>`+miniT(['รหัส','ติดปัญหา','เรื่องที่ต้องตัดสินใจ'],bl):'')+
+      (s.checks.length?`<div class="mt-sub">ข้อควรตรวจสอบจากระบบ</div>`+miniT(['ประเด็น','กิจกรรม'],s.checks.map(c=>`<tr><td style="width:34%"><b>${esc(c[0])}</b></td><td>${esc(c[1])}</td></tr>`)):''));
+  }
+  if(key==='next'){
+    const two=s.two.map(x=>`<tr><td><b>${esc(x.task)}</b></td><td style="min-width:200px">${esc(x.name)}</td><td>${esc(x.owner)||'–'}</td><td>${esc(x.goal)}</td><td>${esc(x.status)||'–'}</td></tr>`);
+    return box(`<div class="mt-sub">กิจกรรมตามแผนช่วง ${dShort(m.date)} – ${dShort(isoOf(dayNum(m.date)+MEET_CYCLE-1))} (${s.next.length} รายการ)</div>`+miniT(head,taskT(s.next),'ไม่มีกิจกรรมตามแผน')+
+      (two.length?`<div class="mt-sub">2 Week Target</div>`+miniT(['รหัส','งาน','ผู้รับผิดชอบ','เป้าหมาย','สถานะ'],two):''));
+  }
+  if(key==='budget'){
+    const p=s.pay;
+    return box(`<div style="margin:6px 0">งบประมาณโครงการ <b>${fmt(s.budget)}</b> บาท (${s.plan2.map(x=>`${esc(x.name)} ${compact(x.amount)}`).join(' · ')}) · มูลค่างานที่ทำได้ (เฉพาะงบที่ระบุ) <b>${fmt(s.ev)}</b> บาท<br>
+      เบิกจ่ายแล้ว <b>${fmt(p.paid)}</b> บาท · รออนุมัติ <b>${fmt(p.wait)}</b> บาท (${p.nWait} รายการ) · ร่าง ${fmt(p.draft)} บาท <span style="color:var(--sub)">(ไม่รวม VAT)</span></div>`+
+      (p.list.length?miniT(['เลขที่','กลุ่ม','เดือน','ยอดสุทธิ','สถานะ'],p.list.map(x=>`<tr><td>${esc(x.doc)}</td><td>${esc(x.pkg)}</td><td>${mLabel(x.month)}</td><td class="num">${fmt(x.net)}</td><td>${esc(x.status)}</td></tr>`)):''));
+  }
+  return '';
+}
+const printLines=(text,n=2)=>text?`<div class="print-only mt-text">${esc(text)}</div>`:`<div class="print-only">${'<div class="mt-dots"></div>'.repeat(n)}</div>`;
+/* รายงานการประชุมแบบสรุปผู้บริหาร: วาระ · ความคืบหน้า · เป้าหมายติดตามครั้งต่อไป */
+function groupProg(Mm){
+  return S.groups.map(g=>{const rows=Mm.rows.filter(r=>r.t.pkg===g.id), w=rows.reduce((a,r)=>a+r.dur,0);
+    const avg=f=>w?rows.reduce((a,r)=>a+r.dur*f(r),0)/w:0;
+    return {id:g.id,name:g.name,n:rows.length,plan:round2(avg(r=>r.planPct)),act:round2(avg(r=>r.t.pct)),late:rows.filter(r=>r.t.pct<100&&r.t.pct+0.5<r.planPct).length}}).filter(g=>g.n);
+}
+/* ---- วาระแบบหัวข้อย่อยหลายระดับ (ตามรูปแบบรายงานติดตาม KCK) ---- */
+let meetEdit=-1;
+function outlineLines(body){
+  const out=[];
+  String(body||'').replace(/\u200b/g,'').split(/\r?\n/).forEach(raw=>{
+    if(!raw.trim())return;
+    const sp=(raw.match(/^[ \t]*/)[0]).replace(/\t/g,'  ').length;
+    let t=raw.trim(), depth=Math.floor(sp/2);
+    const dash=t.match(/^(-+)\s*/);if(dash){depth+=dash[1].length-1;t=t.slice(dash[0].length)}
+    const num=t.match(/^(\d+(?:\.\d+)*)\.\s*(?=\S)/);if(num&&!dash&&!sp){depth=Math.max(0,num[1].split('.').length-2);t=t.slice(num[0].length)}
+    else if(num)t=t.slice(num[0].length);
+    const prev=out.length?out[out.length-1].depth:-1;
+    out.push({depth:Math.max(0,Math.min(depth,prev+1)),text:t});
+  });
+  return out;
+}
+const lineHtml=t=>{
+  const e=esc(t).replace(/https?:\/\/[^\s<]+/g,u=>`<a href="${u}" target="_blank" rel="noopener" style="color:var(--blue);text-decoration:underline">${u}</a>`);
+  const k=e.indexOf(':');
+  return k>0&&k<80&&e.slice(k+1).trim()&&!/https?$/.test(e.slice(0,k))?`<span class="ol-k">${e.slice(0,k).trim()}</span> : ${e.slice(k+1).trim()}`:e;
+};
+/* rows = [{depth, html}] → เลขกำกับ n.1, n.1.1 … */
+function outlineHtml(n,rows){
+  const c=[];
+  return rows.map(r=>{c.length=r.depth+1;c[r.depth]=(c[r.depth]||0)+1;for(let k=0;k<r.depth;k++)c[k]=c[k]||1;
+    const num=`${n}.${c.join('.')}.`;
+    return `<div class="ol-row d${Math.min(r.depth,3)}" style="padding-left:${2.2+r.depth*1.9}em"><span class="ol-n" style="min-width:${2.5+r.depth*1.05}em">${num}</span><span class="ol-t">${r.html}</span></div>`}).join('');
+}
+function parseAgenda(text){
+  const items=[];let title='';
+  String(text||'').replace(/\u200b/g,'').split(/\r?\n/).forEach(raw=>{
+    const l=raw.trim();if(!l)return;
+    const num=l.match(/^(\d+(?:\.\d+)*)\.?\s+(.*)$/);
+    if(num&&num[1].split('.').length===1&&!/^\d+\.\d/.test(l)){items.push({title:num[2].trim(),auto:'',body:''});return}
+    if(!items.length){if(!title)title=l;return}
+    const it=items[items.length-1];
+    const line=num?'  '.repeat(Math.max(0,num[1].split('.').length-2))+num[2].trim():(it.body.split('\n').pop().match(/^ */)[0]+l);
+    it.body+=(it.body?'\n':'')+line;
+  });
+  return {title:title.replace(/\s*\d{1,2}[.\/-]\d{1,2}[.\/-]\d{2,4}\s*$/,''),items};
+}
+function meetImportForm(){
+  const m=curMeet();
+  openModal('วางวาระจากข้อความ (Word / LINE)',`<form id="impForm"><p style="margin-top:0;color:var(--sub);font-size:12.5px">วางข้อความที่มีเลขหัวข้อแบบ 1. / 1.1. / 1.1.1. ระบบจะแยกเป็นวาระและหัวข้อย่อยให้ บรรทัดแรกที่ไม่มีเลขใช้เป็นชื่อรายงาน · วาระที่มีคำว่า “เป้าหมาย” จะถูกแปลงเป็นรายการเป้าหมายติดตาม (ติดตามสถานะได้ในครั้งถัดไป)</p>
+    <textarea class="edit" name="txt" style="width:100%;height:320px" placeholder="รายงานติดตาม ความคืบหน้า KCK 21.12.69&#10;1. ระบบติดตาม&#10;1.1. ความคืบหน้าโครงการ : https://…&#10;2. งานที่ต้องพิจารณา …"></textarea>
+    <label style="display:flex;gap:8px;align-items:center;margin-top:6px"><input type="checkbox" name="replace" checked style="width:auto">แทนที่วาระเดิมทั้งหมดของการประชุมครั้งนี้</label>
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:10px"><button type="button" class="btn" data-act="close">ยกเลิก</button><button class="btn pri">นำเข้า</button></div></form>`,true);
+  $('#impForm').addEventListener('submit',e=>{
+    e.preventDefault();
+    const f=e.target, {title,items}=parseAgenda(f.elements.txt.value);
+    if(!items.length)return toast('ไม่พบหัวข้อที่ขึ้นต้นด้วยเลข เช่น “1. ระบบติดตาม”','err');
+    const acts=[];
+    items.forEach(it=>{if(/เป้าหมาย|มอบหมาย/.test(it.title)){
+      outlineLines(it.body).forEach(l=>{if(l.depth===0)acts.push({desc:l.text,task:'',owner:'',due:'',status:ACT_STATUS[0],from:m.no,update:''});
+        else if(acts.length)acts[acts.length-1].desc+=' · '+l.text});
+      it.body='';it.auto='actions'}});
+    if(f.elements.replace.checked){m.items=items;m.actions=m.actions.filter(a=>a.from<m.no)}
+    else m.items.push(...items);
+    m.actions.push(...acts);
+    if(title)m.title=title;
+    closeModal();meetEdit=-1;update();toast(`นำเข้า ${items.length} วาระ${acts.length?` · เป้าหมาย ${acts.length} รายการ`:''}`,'ok');
+  });
+}
+function agendaItemHtml(m,it,i,ctx){
+  const n=i+1, rows=outlineLines(it.body).map(l=>({depth:l.depth,html:lineHtml(l.text)}));
+  const tools=`<span class="no-print ol-tools"><button class="btn" data-act="mItemMove" data-v="${i}:-1" ${i?'':'disabled'} aria-label="เลื่อนขึ้น"><i data-lucide="arrow-up"></i></button><button class="btn" data-act="mItemMove" data-v="${i}:1" ${i<m.items.length-1?'':'disabled'} aria-label="เลื่อนลง"><i data-lucide="arrow-down"></i></button><button class="btn" data-act="mItemForm" data-v="${i}" aria-label="แก้ไขหัวข้อวาระ"><i data-lucide="settings-2"></i></button></span>`;
+  if(it.auto==='overall'){const s=ctx.s,d=s.actual-s.plan;rows.push(
+    {depth:0,html:`<span class="ol-k">ความคืบหน้ารวม</span> : แผน ${pct(s.plan,1)} / จริง ${pct(s.actual,1)} <span class="badge ${d<-1?'b-bad':d>1?'b-ok':'b-vat'}">${d>=0?'+':''}${d.toFixed(1)}%</span>`},
+    {depth:0,html:`<span class="ol-k">GO-LIVE ตามแผน</span> : ${dShort(s.golive)} · เปิดโรงแรม ${dShort(s.hotel)}`},
+    {depth:0,html:`<span class="ol-k">งานล่าช้ากว่าแผน</span> : ${s.late.length} งาน${s.late.length?` (${s.late.slice(0,8).map(r=>esc(r.id)).join(', ')}${s.late.length>8?' …':''})`:''}`})}
+  const actLine=([a,j])=>({depth:0,html:`${esc(a.desc)}${a.owner?` : <span class="ol-k">${esc(a.owner)}</span>`:''}${a.due?` <span class="ol-due">ภายใน ${dShort(a.due)}</span>`:''}${a.from<m.no?' <span class="badge b-warn">ยกมา</span>':''}
+    ${ctx.statusCell(a,j)}${ctx.pen(j)}${a.update?`<div class="ex-note">${esc(a.update)}</div>`:''}`});
+  if(it.auto==='prev')rows.push(...ctx.carried.map(actLine));
+  const extra=it.auto==='progress'?progressBlock(m,ctx.s):it.auto==='budget'?budgetBlock(ctx.s):it.auto==='actions'?actionsBlock(m,ctx):it.auto==='results'?resultsBlock(m):'';
+  const editing=meetEdit===i;
+  const body=editing?`<div class="no-print" style="padding-left:18px"><textarea class="edit ol-edit" data-k="mi.${i}.body" rows="${Math.max(4,it.body.split('\n').length+2)}" placeholder="พิมพ์หัวข้อย่อยทีละบรรทัด · กด Tab เพื่อย่อหน้าเป็นหัวข้อย่อยระดับถัดไป (Shift+Tab ถอยกลับ)&#10;เช่น&#10;การเลื่อนเวลาโครงการ หน้าลาน&#10;  การ set ระบบ อาคาร&#10;    หลังคาร้านค้าเช่า : คุณพีทำ">${esc(it.body)}</textarea>
+      <div style="display:flex;gap:6px;margin:4px 0 6px"><button class="btn pri" data-act="mEditDone"><i data-lucide="check"></i>เสร็จ</button><span style="color:var(--sub);font-size:12px;align-self:center">“หัวข้อ : รายละเอียด” จะแสดงหัวข้อเป็นตัวหนา · ลิงก์ https:// กดเปิดได้</span></div></div>
+      ${it.auto?outlineHtml(n,rows.slice(outlineLines(it.body).length)):''}${extra?`<div class="ol-x">${extra}</div>`:''}`
+    :(rows.length?`<div class="ol-body" data-act="mEdit" data-v="${i}" title="คลิกเพื่อแก้ไขรายละเอียด">${outlineHtml(n,rows)}</div>`:'')+
+     (!rows.length||!it.body?`<div class="no-print" style="padding-left:18px"><button class="btn ol-add" data-act="mEdit" data-v="${i}"><i data-lucide="plus"></i>${it.body?'แก้ไข':'เพิ่ม'}รายละเอียด</button></div>`
+       :'')+(extra?`<div class="ol-x">${extra}</div>`:'');
+  return `<section class="ol-item"><div class="ol-h"><span class="ol-hn">${n}.</span><span style="flex:1">${esc(it.title)}</span>${tools}</div>${body}</section>`;
+}
+function outlineText(m){
+  const L=[];
+  m.items.forEach((it,i)=>{
+    L.push(`${i+1}. ${it.title}`);
+    const rows=outlineLines(it.body).map(l=>({depth:l.depth,text:l.text}));
+    if(it.auto==='actions'||it.auto==='prev')m.actions.filter(a=>it.auto==='prev'?a.from<m.no:(a.status!=='ยกเลิก'&&(a.from>=m.no||actOpen(a)))).forEach(a=>rows.push({depth:0,text:`${a.desc}${a.owner?' : '+a.owner:''}${a.due?' (ภายใน '+dShort(a.due)+')':''}${it.auto==='prev'||a.from<m.no?' ['+a.status+']':''}`}));
+    if(it.auto==='progress'&&m.snap)m.snap.late.forEach(r=>rows.push({depth:0,text:`[ล่าช้า] ${r.id} ${r.name} : ${r.owner||'-'} (จริง ${+r.pct}% / แผน ${r.plan}%)`}));
+    if(it.auto==='budget'&&m.snap)rows.push({depth:0,text:`เบิกจ่ายแล้ว ${fmt(m.snap.pay.paid)} บาท · รออนุมัติ ${fmt(m.snap.pay.wait)} บาท`});
+    if(it.auto==='results')m.rows.forEach(r=>rows.push({depth:0,text:`${r.name}${r.tool?' : '+r.tool.replace(/\*\*/g,''):''}${r.owner?' — '+r.owner:''} [${r.status}]`}));
+    const c=[];rows.forEach(r=>{c.length=r.depth+1;c[r.depth]=(c[r.depth]||0)+1;for(let k=0;k<r.depth;k++)c[k]=c[k]||1;L.push(`${'   '.repeat(r.depth+1)}${i+1}.${c.join('.')}. ${r.text}`)});
+  });
+  return L.join('\n');
+}
+
+/* ---- สรุปผลการประชุม: การ์ดผลการหารือ / อนุมัติ / ไม่อนุมัติ / ข้อสั่งการ + ตารางสรุปรายเรื่อง ---- */
+const CARD_KIND=[['discuss','ผลการหารือ','#2563EB'],['approve','อนุมัติ','#0D9488'],['reject','ไม่อนุมัติ','#E11D48'],['order','ข้อสั่งการ','#D97706'],['info','ข้อมูลประกอบ','#7C3AED']];
+const ROW_FLAG=[['','ปกติ'],['warn','ต้องติดตาม'],['bad','ไม่อนุมัติ / ติดปัญหา'],['ok','เสร็จแล้ว']];
+const kindOf=k=>CARD_KIND.find(x=>x[0]===k)||CARD_KIND[0];
+const richText=t=>lineHtml(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
+function cardHtml(c,i,auto){
+  const [,label,color]=kindOf(c.kind);
+  const lines=outlineLines(c.body);
+  const body=lines.map(l=>l.depth===0&&/:\s*$/.test(l.text)?`<div class="cd-sub">${richText(l.text)}</div>`
+    :`<div class="cd-li" style="margin-left:${l.depth*16}px">${richText(l.text)}</div>`).join('');
+  const mets=String(c.metrics||'').split('\n').map(x=>x.trim()).filter(Boolean).map(x=>{const k=x.indexOf(':');return k>0?[x.slice(0,k).trim(),x.slice(k+1).trim()]:['',x]});
+  return `<div class="cd" style="--c:${color}">
+    <div class="cd-eye">${esc(label)}${c.tag?` · ${esc(c.tag)}`:''}${auto?'':`<button class="btn no-print cd-pen" data-act="cardForm" data-v="${i}" aria-label="แก้ไข"><i data-lucide="pencil"></i></button>`}</div>
+    <div class="cd-title">${richText(c.title)}</div>${body}
+    ${mets.length?`<div class="cd-mets">${mets.map(([k,v])=>`<div class="cd-met"><div class="cd-ml">${esc(k)}</div><div class="cd-mv">${esc(v)}</div></div>`).join('')}</div>`:''}</div>`;
+}
+function cardForm(i){
+  const m=curMeet(), old=i==null?null:m.cards[i];
+  const c=old||{kind:'discuss',tag:'',title:'',body:'',metrics:''};
+  formModal(old?'แก้ไขผลการประชุม':'เพิ่มผลการประชุม (การ์ดสรุป)',[
+    {n:'kind',l:'ประเภท',v:c.kind,type:'select',options:CARD_KIND.map(x=>[x[0],x[1]])},{n:'tag',l:'ป้ายเรื่อง (เช่น เป้าหมาย, P-04, งานหน้าลาน)',v:c.tag},
+    {n:'title',l:'หัวข้อสรุป (ตัวใหญ่)',v:c.title,wide:true},
+    {n:'body',l:'รายละเอียด ทีละบรรทัด · บรรทัดที่ลงท้ายด้วย “:” เป็นหัวข้อย่อย · ครอบ **คำ** เพื่อทำตัวหนา',v:c.body,type:'area',wide:true,attr:'rows="5"'},
+    {n:'metrics',l:'ตัวเลขเด่น ทีละบรรทัด “ป้าย : ค่า” (เช่น เป้าเดิม : 490,000)',v:c.metrics,type:'area',wide:true,attr:'rows="2"'}],()=>{
+    const el=$('#gForm').elements, d={kind:el.kind.value,tag:el.tag.value.trim(),title:el.title.value.trim(),body:el.body.value.replace(/\s+$/,''),metrics:el.metrics.value.trim()};
+    if(!d.title)return 'กรุณากรอกหัวข้อสรุป';
+    if(old)m.cards[i]=d;else m.cards.push(d);
+  },{onDelete:old?()=>ask('ลบการ์ด',`ลบ “${esc(old.title)}”?`,()=>{m.cards.splice(i,1);update()}):null});
+}
+function rowForm(i){
+  const m=curMeet(), old=i==null?null:m.rows[i];
+  const r=old||{code:'',name:'',tool:'',kpi:'',note:'',flag:'',owner:'',due:'',status:'กำลังดำเนินการ'};
+  formModal(old?'แก้ไขสรุปผลการประชุม':'เพิ่มเรื่องในสรุปผลการประชุม',[
+    {n:'name',l:'เรื่อง / งาน',v:r.name,wide:true},{n:'tool',l:'ผลสรุป / มติที่ประชุม (ครอบ **คำ** เพื่อทำตัวหนา)',v:r.tool,type:'area',wide:true},
+    {n:'owner',l:'ผู้รับผิดชอบ',v:r.owner},{n:'due',l:'กำหนด',v:r.due,type:'date'},
+    {n:'status',l:'สถานะ',v:r.status,type:'select',options:RES_STATUS.map(x=>x[0])},{n:'code',l:'รหัส (ถ้ามี เช่น B4)',v:r.code},
+    {n:'note',l:'หมายเหตุ',v:r.note,wide:true}],d=>{
+    if(!d.name&&!d.code)return 'กรุณากรอกเรื่อง';
+    const next={...r,...d};
+    if(old)m.rows[i]=next;else m.rows.push(next);
+  },{onDelete:old?()=>ask('ลบรายการ',`ลบ “${esc(old.code||old.name)}”?`,()=>{m.rows.splice(i,1);update()}):null});
+}
+function resultsHtml(m,targets){
+  if(!m.rows.length&&!m.cards.length)return '';
+  return `<h2 class="ex-h">สรุปผลการประชุม</h2>${resultsBlock(m)}`;
+}
+/* ---- ตารางอัตโนมัติในวาระ: ความคืบหน้า/งานล่าช้า · งบประมาณ · มอบหมายงาน · สรุปผลการประชุม ---- */
+const RES_STATUS=[['กำลังดำเนินการ','b-vat'],['รอดำเนินการ','b-warn'],['เสร็จแล้ว','b-ok'],['ล่าช้า','b-bad'],['อนุมัติ','b-ok'],['ไม่อนุมัติ','b-bad'],['รับทราบ','b-gray']];
+const resCls=st=>(RES_STATUS.find(x=>x[0]===st)||['','b-gray'])[1];
+const guessStatus=t=>/เสร็จ|เรียบร้อย|ได้รับแล้ว|ส่งแล้ว/.test(t)?'เสร็จแล้ว':/ไม่อนุมัติ/.test(t)?'ไม่อนุมัติ':/อนุมัติ/.test(t)?'อนุมัติ':/ล่าช้า|ช้ากว่า/.test(t)?'ล่าช้า':/^\s*$|รอ/.test(t)?'รอดำเนินการ':'กำลังดำเนินการ';
+const pgBar=(act,plan,col)=>`<div class="pg"><div class="pg-b"><div style="width:${clamp(act,0,100)}%;background:${col}"></div><i style="left:${clamp(plan,0,100)}%"></i></div><span class="pg-v"><b style="color:${col}">${+(+act).toFixed(0)}%</b> / ${+(+plan).toFixed(0)}%</span></div>`;
+function progressBlock(m,s){
+  const md=dayNum(m.date), gName=id=>(s.groups||[]).find(g=>g.id===id)?.name||'';
+  const late=s.late.slice().sort((a,b)=>a.pkg.localeCompare(b.pkg)||(b.plan-b.pct)-(a.plan-a.pct));
+  const lateIds=new Set(late.map(r=>r.id));
+  const onPlan=s.done.filter(r=>!lateIds.has(r.id));
+  const rowsOf=(list,isLate)=>{let g=null;return list.map(r=>{
+    const head=r.pkg!==g?(g=r.pkg,`<tr class="pg-g"><td colspan="6">${esc(g)} ${esc(gName(g))}</td></tr>`):'';
+    const over=md-dayNum(r.ef), col=isLate?'#E11D48':r.pct>=100?'#0D9488':'#2563EB';
+    const st=isLate?(over>0?`<span class="badge b-bad" title="เลยกำหนดเสร็จ">เลย ${over} วัน</span>`:`<span class="badge b-warn" title="ช้ากว่าแผน">ช้า ${Math.round(r.plan-r.pct)}%</span>`):stBadge(r.st);
+    return head+`<tr><td class="pg-id">${esc(r.id)}${r.crit?'<span class="pg-crit" title="งานวิกฤต">●</span>':''}</td><td>${esc(r.name)}</td><td class="pg-own">${esc(r.owner)||'–'}</td><td class="pg-d">${dShort(r.ef)}</td><td class="pg-c">${pgBar(r.pct,r.plan,col)}</td><td class="pg-s">${st}</td></tr>`}).join('')};
+  const head='<colgroup><col style="width:9%"><col style="width:33%"><col style="width:15%"><col style="width:11%"><col style="width:20%"><col style="width:12%"></colgroup><thead><tr><th>รหัส</th><th>งาน</th><th>ผู้รับผิดชอบ</th><th>กำหนดเสร็จ</th><th>ความคืบหน้า (จริง / แผน)</th><th>สถานะ</th></tr></thead>';
+  const dl=s.actual-s.plan;
+  return `<div class="pg-sum"><span>แผนสะสม <b>${pct(s.plan,1)}</b></span><span>ผลจริง <b style="color:${dl<-1?'#E11D48':'#0D9488'}">${pct(s.actual,1)}</b> (${dl>=0?'+':''}${dl.toFixed(1)}%)</span><span>งานล่าช้า <b style="color:#E11D48">${late.length}</b> งาน</span><span>GO-LIVE <b>${dShort(s.golive)}</b></span></div>
+    <div class="pg-cap" style="color:#BE123C">งานที่ล่าช้ากว่าแผน (${late.length} งาน) · เรียงตามกลุ่มงานและระยะที่ช้า</div>
+    <table class="ex-t pg-t">${head}<tbody>${late.length?rowsOf(late,true):'<tr><td colspan="6" style="color:var(--sub)">ไม่มีงานล่าช้า</td></tr>'}</tbody></table>
+    ${onPlan.length?`<div class="pg-cap">งานในช่วงติดตาม ${dShort(m.from)} – ${dShort(m.to)} ที่เป็นไปตามแผน / เสร็จแล้ว (${onPlan.length} งาน)</div><table class="ex-t pg-t">${head}<tbody>${rowsOf(onPlan,false)}</tbody></table>`:''}
+    <div class="ex-note" style="margin-top:2px">แถบสี = ผลจริง · เส้นดำ = แผน ณ วันประชุม ${dShort(m.date)} · <span style="color:#E11D48">●</span> = งานวิกฤต</div>`;
+}
+function budgetBlock(s){
+  const p=s.pay, tot=s.budget||0, sh=v=>tot?pct(v/tot*100,1):'–';
+  const rows=[...s.plan2.map(x=>[esc(x.name),x.amount,'']),['<b>รวมงบประมาณโครงการ</b>',tot,'tot'],
+    ['มูลค่างานที่ทำได้ (เฉพาะงบที่ระบุรายกิจกรรม)',s.ev,''],['เบิกจ่ายแล้ว',p.paid,'ok'],[`รออนุมัติ (${p.nWait} รายการ)`,p.wait,'warn'],['ร่างรายการเบิก',p.draft,'']];
+  return `<table class="ex-t bg-t"><thead><tr><th>รายการ</th><th class="num">จำนวนเงิน (บาท)</th><th class="num">สัดส่วนของงบ</th></tr></thead><tbody>
+    ${rows.map(([k,v,c])=>`<tr class="${c==='tot'?'ex-tot':''}"><td>${k}</td><td class="num" style="${c==='ok'?'color:#0F766E;font-weight:700':c==='warn'?'color:#B45309;font-weight:700':''}">${fmt(v)}</td><td class="num">${c==='tot'?'100%':sh(v)}</td></tr>`).join('')}</tbody></table>
+    ${p.list.length?`<div class="pg-cap">รายการเบิกที่ยังไม่จ่าย</div><table class="ex-t"><thead><tr><th>เลขที่</th><th>กลุ่ม</th><th>เดือน</th><th class="num">ยอดสุทธิ</th><th>สถานะ</th></tr></thead><tbody>${p.list.map(x=>`<tr><td>${esc(x.doc)}</td><td>${esc(x.pkg)}</td><td>${mLabel(x.month)}</td><td class="num">${fmt(x.net)}</td><td><span class="badge ${x.status==='รออนุมัติ'?'b-warn':'b-gray'}">${esc(x.status)}</span></td></tr>`).join('')}</tbody></table>`:''}
+    <div class="ex-note" style="margin-top:2px">ยอดไม่รวม VAT</div>`;
+}
+function actionsBlock(m,ctx){
+  const list=ctx.targets.filter(([a])=>a.status!=='ยกเลิก'), md=m.date;
+  return `<table class="ex-t ac-t"><colgroup><col style="width:5%"><col style="width:47%"><col style="width:16%"><col style="width:13%"><col style="width:15%"><col class="no-print" style="width:4%"></colgroup><thead><tr><th>#</th><th>งานที่มอบหมาย</th><th>ผู้รับผิดชอบ</th><th>กำหนดเสร็จ</th><th>สถานะ</th><th class="no-print"></th></tr></thead><tbody>
+    ${list.map(([a,j],k)=>`<tr><td class="num">${k+1}</td><td>${esc(a.desc)}${a.task?` <span class="badge b-gray">${esc(a.task)}</span>`:''}${a.from<m.no?` <span class="badge b-warn">ยกมาจากครั้งที่ ${a.from}</span>`:''}${a.update?`<div class="ex-note">${esc(a.update)}</div>`:''}</td>
+      <td class="pg-own">${esc(a.owner)||'–'}</td><td class="pg-d"${actOpen(a)&&a.due&&a.due<md?' style="color:#E11D48;font-weight:700"':''}>${dShort(a.due)}</td><td class="pg-s">${ctx.statusCell(a,j)}</td><td class="no-print">${ctx.pen(j)}</td></tr>`).join('')||
+      '<tr><td colspan="6" style="color:var(--sub)">ยังไม่มีงานที่มอบหมาย</td></tr>'}</tbody></table>
+    <div class="no-print" style="margin:4px 0"><button class="btn ol-add" data-act="actForm"><i data-lucide="plus"></i>เพิ่มงานที่มอบหมาย</button></div>`;
+}
+function resultsBlock(m){
+  const rows=m.rows.map((r,i)=>`<tr><td class="num">${i+1}</td><td><b>${esc(r.code)}</b>${r.code?' ':''}${esc(r.name)}</td><td>${richText(r.tool)||'—'}${r.note?`<div class="ex-note">${esc(r.note)}</div>`:''}</td>
+    <td class="pg-own">${esc(r.owner)||'–'}</td><td class="pg-d">${dShort(r.due)}</td><td class="pg-s"><span class="badge ${resCls(r.status)}">${esc(r.status)}</span></td>
+    <td class="no-print"><button class="btn" data-act="rowForm" data-v="${i}" aria-label="แก้ไข" style="padding:1px 5px"><i data-lucide="pencil"></i></button></td></tr>`).join('');
+  const cnt=RES_STATUS.map(([st,c])=>[st,c,m.rows.filter(r=>r.status===st).length]).filter(x=>x[2]);
+  const cards=m.cards.map((c,i)=>cardHtml(c,i));
+  return `${cnt.length?`<div class="pg-sum">${cnt.map(([st,c,n])=>`<span><span class="badge ${c}">${st}</span> ${n}</span>`).join('')}<span>รวม <b>${m.rows.length}</b> เรื่อง</span></div>`:''}
+    <table class="ex-t ac-t"><colgroup><col style="width:5%"><col style="width:25%"><col style="width:30%"><col style="width:13%"><col style="width:10%"><col style="width:13%"><col class="no-print" style="width:4%"></colgroup><thead><tr><th>#</th><th>เรื่อง</th><th>ผลสรุป / มติที่ประชุม</th><th>ผู้รับผิดชอบ</th><th>กำหนด</th><th>สถานะ</th><th class="no-print"></th></tr></thead><tbody>
+    ${rows||'<tr><td colspan="7" style="color:var(--sub)">ยังไม่มีรายการ · กด “สร้างจากวาระติดตามงาน” หรือ “เพิ่มเรื่อง”</td></tr>'}</tbody></table>
+    ${cards.length?`<div class="cd-grid">${cards.join('')}</div>`:''}
+    <div class="no-print" style="display:flex;gap:6px;flex-wrap:wrap;margin:4px 0"><button class="btn ol-add" data-act="rowForm"><i data-lucide="plus"></i>เพิ่มเรื่อง</button><button class="btn ol-add" data-act="rowsFromFollow"><i data-lucide="wand-2"></i>สร้างจากวาระติดตามงาน</button><button class="btn ol-add" data-act="cardForm"><i data-lucide="square-plus"></i>เพิ่มการ์ดสรุป</button></div>`;
+}
+function rowsFromFollow(){
+  const m=curMeet(), out=[];
+  m.items.filter(it=>/^ติดตามงาน/.test(it.title)&&!it.auto).forEach(it=>{
+    let owner=it.title.replace(/^ติดตามงาน\s*/,'').trim();const base=owner;
+    const L=outlineLines(it.body);
+    L.forEach((l,k)=>{
+      const hasKids=L[k+1]&&L[k+1].depth>l.depth, ci=l.text.indexOf(':');
+      if(!base&&l.depth===0&&ci<0){owner=l.text.trim();return}
+      if(ci<0&&hasKids)return;
+      const name=(ci<0?l.text:l.text.slice(0,ci)).trim(), res=ci<0?'':l.text.slice(ci+1).trim();
+      if(name)out.push({code:'',name,tool:res,kpi:'',note:'',flag:'',owner,due:'',status:guessStatus(res)});
+    });
+  });
+  if(!out.length)return toast('ไม่พบหัวข้อในวาระ “ติดตามงาน” (รูปแบบ “งาน : สถานะ”)','err');
+  const have=new Set(m.rows.map(r=>r.name));const add=out.filter(r=>!have.has(r.name));
+  m.rows.push(...add);update();toast(`เพิ่ม ${add.length} เรื่องจากวาระติดตามงาน${out.length>add.length?` (ข้าม ${out.length-add.length} เรื่องที่มีแล้ว)`:''}`,'ok');
+}
+
+function viewMeetDoc(m){
+  const s=m.snap||meetSnapshot(m);
+  const gp=s.gp||groupProg(compute({...S,cutoff:m.date},runCPM(S.tasks,S.start)));
+  const dlt=s.actual-s.plan, be=+m.date.slice(0,4)+543;
+  const carried=m.actions.map((a,i)=>[a,i]).filter(([a])=>a.from<m.no);
+  const targets=m.actions.map((a,i)=>[a,i]).filter(([a])=>a.from>=m.no||actOpen(a)).filter(([a])=>!(a.from<m.no&&!actOpen(a)));
+  const nx=m.next||isoOf(dayNum(m.date)+MEET_CYCLE);
+  const stCls={'เสร็จแล้ว':'b-ok','กำลังดำเนินการ':'b-vat','ยังไม่เริ่ม':'b-gray','ยกเลิก':'b-gray'};
+  const statusCell=(a,i)=>`<select class="edit no-print" data-k="ma.${i}" aria-label="สถานะ">${opt(ACT_STATUS,a.status)}</select><span class="print-only">${a.status==='ยังไม่เริ่ม'&&a.from>=m.no?'':`<span class="badge ${stCls[a.status]}">${esc(a.status)}</span>`}</span>`;
+  const pen=i=>`<button class="btn no-print" data-act="actForm" data-v="${i}" aria-label="แก้ไข" style="padding:2px 6px"><i data-lucide="pencil"></i></button>`;
+  const kpi=(color,label,val,pill,sub)=>`<div class="ex-kpi" style="--c:${color}"><div class="ex-kl">${label}</div><div class="ex-kv">${val}${pill?' '+pill:''}</div>${sub?`<div class="ex-ks">${sub}</div>`:''}</div>`;
+  const pill=(t,c)=>`<span class="ex-pill" style="--c:${c}">${t}</span>`;
+  const lateCol=dlt<-1?'#E11D48':dlt>1?'#0D9488':'#2563EB';
+  const ctx={s,carried,targets,statusCell,pen};
+  const items=m.items.map((it,i)=>agendaItemHtml(m,it,i,ctx)).join('');
+  const hasActs=m.items.some(it=>it.auto==='actions');
+  const dd=m.date.split('-'), dotDate=`${+dd[2]}.${dd[1]}.${String(+dd[0]+543).slice(2)}`;
+  return `<div class="no-print" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:12px">
+    <button class="btn" data-act="meetBack"><i data-lucide="arrow-left"></i>รายการประชุม</button><span style="flex:1"></span>
+    <button class="btn" data-act="meetForm" data-v="${m.id}"><i data-lucide="pencil"></i>ข้อมูลการประชุม</button>
+    <button class="btn" data-act="mItemForm"><i data-lucide="list-plus"></i>เพิ่มวาระ</button>
+    <button class="btn" data-act="cardForm"><i data-lucide="square-plus"></i>เพิ่มผลการประชุม</button>
+    <button class="btn" data-act="meetImport"><i data-lucide="clipboard-paste"></i>วางวาระจากข้อความ</button>
+    <button class="btn" data-act="meetSnap"><i data-lucide="refresh-cw"></i>ดึงข้อมูลแผนล่าสุด</button>
+    <button class="btn" data-act="meetLine"><i data-lucide="message-circle"></i>LINE</button>
+    <button class="btn" data-act="meetDoc"><i data-lucide="file-text"></i>Word</button>
+    <button class="btn" data-act="print"><i data-lucide="printer"></i>พิมพ์/PDF</button>
+    <button class="btn ${m.final?'':'pri'}" data-act="meetFinal">${m.final?'<i data-lucide="file-pen"></i>กลับเป็นร่าง':'<i data-lucide="check-check"></i>ยืนยันรายงาน'}</button></div>
+  <div class="ex-doc" id="meetDoc">
+    <div class="ex-hero"><div style="flex:1;min-width:0">
+        <div class="ex-eye">KC CORPORATION · ${m.final?'MEETING REPORT':'MEETING AGENDA'}</div>
+        <div class="ex-title">${esc(m.title||'รายงานติดตาม ความคืบหน้า KCK')} ${dotDate}</div>
+        <div class="ex-sub">การประชุมติดตามงานครั้งที่ ${m.no}/${be} · ${esc(S.name)}</div></div>
+      <div class="ex-meta"><span class="ex-status ${m.final?'ok':''}">${m.final?'ฉบับยืนยัน':'ฉบับร่าง'}</span><div>ประชุมครั้งถัดไป</div><b>${fullDate(nx)}</b></div></div>
+    <div class="ex-info">${[['วันที่ประชุม',`${fullDate(m.date)}${m.time?` เวลา ${esc(m.time)} น.`:''}`],['สถานที่',esc(m.place)],['ประธาน',esc(m.chair)],['ผู้บันทึก',esc(m.recorder)],
+      ['ช่วงติดตามผล',`${fullDate(m.from)} – ${fullDate(m.to)}`],['ผู้เข้าร่วม',esc(m.attendees.split('\n').map(x=>x.trim()).filter(Boolean).join(', ')),1],['ผู้ไม่เข้าร่วม',esc(m.absent.split('\n').map(x=>x.trim()).filter(Boolean).join(', ')),1]]
+      .filter(x=>x[1]).map(([k,v,w])=>`<div class="ex-irow${w?' wide':''}"><span>${k}</span><div>${v}</div></div>`).join('')}</div>
+    <div class="ex-kpis">
+      ${kpi('#2563EB','ความคืบหน้าตามแผน',pct(s.plan,1),'',`ณ วันที่ ${dShort(m.date)}`)}
+      ${kpi('#0D9488','ความคืบหน้าจริง',pct(s.actual,1),pill(`${dlt>=0?'+':''}${dlt.toFixed(1)}%`,lateCol),`งานล่าช้ากว่าแผน ${s.late.length} กิจกรรม`)}
+      ${kpi('#7C3AED','กำหนด GO-LIVE',dShort(s.golive),'',`เปิดโรงแรม ${dShort(s.hotel)}`)}
+      ${kpi('#D97706','เป้าหมายจากครั้งก่อน',`${carried.filter(([a])=>a.status==='เสร็จแล้ว').length}<small> / ${carried.length}</small>`,'',`เสร็จแล้ว · ค้าง ${carried.filter(([a])=>actOpen(a)).length} เรื่อง`)}</div>
+
+    <h2 class="ex-h">วาระการประชุม</h2>
+    <div class="ol-doc">${items||'<div style="color:var(--sub)">ยังไม่มีวาระ</div>'}</div>
+
+    ${m.items.some(it=>it.auto==='results')?'':resultsHtml(m,targets)}
+    <h2 class="ex-h">ความคืบหน้ารายกลุ่มงาน</h2>
+    <table class="ex-t"><thead><tr><th>กลุ่มงาน</th><th class="num">แผน</th><th class="num">จริง</th><th style="width:34%">ความคืบหน้า</th><th class="num">ล่าช้า</th></tr></thead><tbody>
+      ${gp.map(g=>{const d=g.act-g.plan,c=d<-1?'#E11D48':'#0D9488';return `<tr><td><b>${esc(g.id)}</b> ${esc(g.name)}</td><td class="num">${pct(g.plan,0)}</td><td class="num" style="color:${c};font-weight:700">${pct(g.act,0)}</td>
+        <td><div class="ex-bar"><div style="width:${clamp(g.act,0,100)}%;background:${c}"></div><i style="left:${clamp(g.plan,0,100)}%"></i></div></td><td class="num">${g.late?`<span class="badge b-bad">${g.late}</span>`:'–'}</td></tr>`}).join('')}
+      <tr class="ex-tot"><td>รวมทั้งโครงการ</td><td class="num">${pct(s.plan,0)}</td><td class="num">${pct(s.actual,0)}</td><td><div class="ex-bar"><div style="width:${clamp(s.actual,0,100)}%;background:var(--navy)"></div><i style="left:${clamp(s.plan,0,100)}%"></i></div></td><td class="num">${s.late.length}</td></tr></tbody></table>
+    <div class="ex-note">แท่งสี = ผลจริง · เส้นดำ = แผน ณ วันประชุม</div>
+    ${hasActs?'':`<h2 class="ex-h">เป้าหมายงานติดตามในครั้งต่อไป</h2>
+    <div class="ex-card" style="--c:#D97706"><div class="ex-ce">งานที่ต้องทำ · ติดตามในครั้งที่ ${m.no+1}</div>
+      <div class="ex-ct">ประชุมครั้งถัดไป ${fullDate(nx)}${m.nextTime?` · ${esc(m.nextTime)} น.`:''}</div>
+      <table class="ex-t ex-plain"><thead><tr><th>เป้าหมาย</th><th>ผู้รับผิดชอบ</th><th>กำหนด</th><th>สถานะ</th><th class="no-print"></th></tr></thead><tbody>
+      ${targets.filter(([a])=>a.status!=='ยกเลิก').map(([a,i])=>`<tr><td>${esc(a.desc)}${a.task?` <span class="badge b-gray">${esc(a.task)}</span>`:''}${a.from<m.no?' <span class="badge b-warn">ยกมา</span>':''}</td><td style="white-space:nowrap">${esc(a.owner)||'–'}</td>
+        <td style="white-space:nowrap">${dShort(a.due)}${actOpen(a)&&a.due&&a.due<nx?'':''}</td><td style="white-space:nowrap">${statusCell(a,i)}</td><td class="no-print">${pen(i)}</td></tr>`).join('')||
+        `<tr><td colspan="5" style="color:var(--sub)">ยังไม่มีเป้าหมาย</td></tr>`}</tbody></table></div>`}
+
+    <div class="ex-sign"><div>ลงชื่อ ................................ ผู้บันทึก<br>( ${esc(m.recorder)||'................................'} )</div><div>ลงชื่อ ................................ ประธาน<br>( ${esc(m.chair)||'................................'} )</div></div>
+    <div class="ex-foot"><span>KC Corporation · ${m.final?'รายงานการประชุม':'วาระการประชุม'}ติดตามงาน ครั้งที่ ${m.no}/${be}</span><span>ข้อมูลแผน ณ ${dShort(m.date)}</span></div>
+  </div>`;
+}
+function viewMeet(){
+  const m=curMeet();if(m)return viewMeetDoc(m);
+  const list=meetSorted().reverse(), last=list[0];
+  const nextDate=last?(last.next||isoOf(dayNum(last.date)+MEET_CYCLE)):todayIso();
+  const tpl=cleanTpl(S.meetTpl);
+  const open=last?last.actions.map((a,i)=>[a,i]).filter(([a])=>actOpen(a)):[];
+  return `<div class="grid grid-cols-1 md:grid-cols-3 print:grid-cols-3 gap-4">
+    <div class="card keep" style="padding:12px 16px"><div style="color:var(--sub)">การประชุมติดตามงาน (ทุก 2 สัปดาห์)</div><div class="font-head" style="font-size:22px;font-weight:700;color:var(--navy)">${S.meetings.length} ครั้ง</div>
+      <div>ครั้งถัดไป: <b>${fullDate(nextDate)}</b>${last&&nextDate<todayIso()?' <span class="badge b-bad">ถึงกำหนดแล้ว</span>':''}</div>
+      <button class="btn pri no-print" data-act="meetForm" style="margin-top:8px"><i data-lucide="calendar-plus"></i>สร้างวาระการประชุมใหม่</button></div>
+    <div class="card keep" style="padding:12px 16px"><div style="color:var(--sub)">งานที่มอบหมายยังไม่เสร็จ (จากครั้งล่าสุด)</div><div class="font-head" style="font-size:22px;font-weight:700;color:${open.length?'var(--amber)':'var(--teal)'}">${open.length} รายการ</div>
+      <div style="color:var(--sub);font-size:12.5px">เลยกำหนดแล้ว ${open.filter(([a])=>a.due&&a.due<todayIso()).length} รายการ · ยกไปวาระ “ติดตามมติ” ของครั้งถัดไปอัตโนมัติ</div></div>
+    <div class="card keep" style="padding:12px 16px"><div style="color:var(--sub)">Template วาระ (${tpl.length} ข้อ)</div>
+      <ol style="margin:4px 0 6px;padding-left:20px;font-size:12.5px">${tpl.map(x=>`<li>${esc(x.title)}${x.auto?' <span class="badge b-vat">อัตโนมัติ</span>':''}</li>`).join('')}</ol>
+      <div class="no-print" style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn" data-act="meetTpl"><i data-lucide="layout-template"></i>ออกแบบ Template</button><button class="btn" data-act="meetTplReset"><i data-lucide="rotate-ccw"></i>คืนค่า Template</button></div></div></div>
+  <div class="card long" style="margin-top:16px;overflow:hidden"><div class="card-h" style="padding-bottom:10px"><h3>บันทึกการประชุม</h3><span style="color:var(--sub);font-size:12px">กดที่แถวเพื่อเปิดวาระ / บันทึกมติ</span></div>
+    <div class="scroll-x" style="overflow-x:auto"><table class="grid-t"><thead><tr><th>ครั้งที่</th><th>วันที่</th><th>ช่วงติดตาม</th><th>ประธาน</th><th>สถานะ</th><th class="num">แผน / จริง</th><th class="num">มอบหมาย (ค้าง)</th><th class="no-print">จัดการ</th></tr></thead><tbody>
+    ${list.map(m=>`<tr class="clickable" data-act="meetOpen" data-v="${m.id}" tabindex="0"><td><b>${m.no}</b></td><td style="white-space:nowrap">${dShort(m.date)}${m.time?' · '+esc(m.time):''}</td><td style="white-space:nowrap">${dShort(m.from)} – ${dShort(m.to)}</td><td>${esc(m.chair)||'–'}</td>
+      <td>${m.final?'<span class="badge b-ok">รายงานการประชุม</span>':'<span class="badge b-warn">ร่างวาระ</span>'}</td><td class="num">${m.snap?`${pct(m.snap.plan,1)} / ${pct(m.snap.actual,1)}`:'–'}</td>
+      <td class="num">${m.actions.length} (${m.actions.filter(actOpen).length})</td>
+      <td class="no-print" style="white-space:nowrap"><button class="btn" data-act="meetOpen" data-v="${m.id}"><i data-lucide="folder-open"></i>เปิด</button> <button class="btn danger" data-act="meetDel" data-v="${m.id}" aria-label="ลบ"><i data-lucide="trash-2"></i></button></td></tr>`).join('')||
+      `<tr><td colspan="8" style="color:var(--sub)">ยังไม่มีการประชุม กด “สร้างวาระการประชุมใหม่” เพื่อเริ่ม</td></tr>`}</tbody></table></div></div>
+  ${open.length?`<div class="card long" style="margin-top:16px;overflow:hidden"><div class="card-h" style="padding-bottom:6px"><h3>งานที่มอบหมายยังไม่เสร็จ (ครั้งที่ ${last.no})</h3></div><div style="padding:0 12px 8px">${miniT(['#','เรื่องที่มอบหมาย','กิจกรรม','ผู้รับผิดชอบ','กำหนด','ครั้งที่','สถานะ'],[actRows(last,open,false)])}</div></div>`:''}`;
+}
+function meetLineText(m){
+  const s=m.snap, dd=m.date.split('-'), L=[`📝 ${m.title||'รายงานติดตาม ความคืบหน้า KCK'} ${+dd[2]}.${dd[1]}.${String(+dd[0]+543).slice(2)}`,`ครั้งที่ ${m.no} · ${S.name}`,`📅 ${fullDate(m.date)}${m.time?' '+m.time+' น.':''}${m.place?' · '+m.place:''}`];
+  if(s)L.push(`📈 แผน ${pct(s.plan,1)} / จริง ${pct(s.actual,1)} (${s.actual-s.plan>=0?'+':''}${(s.actual-s.plan).toFixed(1)}%) · ล่าช้า ${s.late.length} งาน`);
+  L.push('');
+  L.push(outlineText(m));
+  if(m.cards.length){L.push('','📌 สรุปผลการประชุม');m.cards.forEach(c=>{L.push(`【${kindOf(c.kind)[1]}${c.tag?' · '+c.tag:''}】 ${c.title.replace(/\*\*/g,'')}`);outlineLines(c.body).forEach(l=>L.push(`${'  '.repeat(l.depth+1)}• ${l.text.replace(/\*\*/g,'')}`));String(c.metrics).split('\n').filter(x=>x.trim()).forEach(x=>L.push(`  ▸ ${x.trim()}`))})}
+  if(m.rows.length){L.push('');m.rows.forEach(r=>L.push(`▫️ ${[r.code+' '+r.name,r.tool,r.kpi,r.note].filter(x=>x&&x.trim()).join(' | ')}`))}
+  L.push('',`🗓️ ประชุมครั้งถัดไป: ${fullDate(m.next||isoOf(dayNum(m.date)+MEET_CYCLE))}${m.nextTime?' '+m.nextTime+' น.':''}`);
+  return L.join('\n');
+}
+async function copyText(text,okMsg){
+  let ok=false;
+  try{await navigator.clipboard.writeText(text);ok=true}
+  catch(e){const t=document.createElement('textarea');t.value=text;document.body.appendChild(t);t.select();try{ok=document.execCommand('copy')}catch(_){}t.remove()}
+  if(ok)toast(okMsg,'ok');else openModal('คัดลอกข้อความด้วยตนเอง',`<textarea class="edit" style="width:100%;height:320px">${esc(text)}</textarea>`);
+}
+function meetWord(m){
+  const doc=$('#meetDoc');if(!doc)return;
+  const c=doc.cloneNode(true);
+  c.querySelectorAll('.no-print,textarea,select,button,svg').forEach(e=>e.remove());
+  c.querySelectorAll('.print-only').forEach(e=>e.removeAttribute('class'));
+  c.querySelectorAll('.mt-dots').forEach(e=>e.outerHTML='<p>..............................................................................................................................</p>');
+  const own=[...document.styleSheets].flatMap(sh=>{try{return [...sh.cssRules]}catch(_){return []}}).map(r=>r.cssText).filter(t=>/^\.(ex-|badge|b-|cd-|cd\b|ol-|pg|ac-|bg-)/.test(t)).join('\n').replace(/var\(--navy\)/g,'#1E3A5F').replace(/var\(--sub\)/g,'#64748B').replace(/var\(--line\)/g,'#E2E8F0').replace(/var\(--ink\)/g,'#1E293B');
+  const css='body{font-family:Sarabun,"TH Sarabun New",Tahoma,sans-serif;font-size:14pt;color:#1E293B}.ex-hero{background:#1E3A5F;color:#fff;padding:12pt}.ex-kpi{display:inline-block;width:23%;vertical-align:top}.ex-num{display:inline-block}.ex-ag{display:block}.ex-agt{display:inline}.ex-sign{margin-top:30pt}'+own;
+  download(`SIDA_meeting_${m.no}_${m.date}.doc`,`<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>ประชุมครั้งที่ ${m.no}</title><style>${css}</style></head><body>${c.innerHTML}</body></html>`,'application/msword');
+}
+
 /* ============ Render ============ */
 function render(){
   PKGS=S.groups;S.total=S.budgetPlan.reduce((a,x)=>a+x.amount,0);
@@ -1073,8 +1722,8 @@ function render(){
   $('#projBadge').textContent=`SIDA HUB | ${M.rows.length} กิจกรรม | GO-LIVE ${M.golive==null?'–':dLabel(M.golive)}`;
   $('#tabs').innerHTML=TABS.map(([id,label,icon],i)=>`<button class="tab ${S.tab===id?'on':''}" data-act="tab" data-v="${id}" aria-current="${S.tab===id}"><i data-lucide="${icon}"></i>${label}</button>`).join('');
   $('#vatTop').innerHTML=vatSeg();
-  const title=`<div class="print-title"><b class="font-head" style="font-size:16px">${esc(S.name)}</b> — ${TABS.find(t=>t[0]===S.tab)[1]} · ${S.vatOn?`Cash Flow รวม VAT ${S.vat}%`:'Cash Flow ไม่รวม VAT'} · Cut-Off ${dLabel(M.cut)}</div>`;
-  $('#main').innerHTML=title+({dash:viewDash,gantt:viewGantt,fc:viewFc,pay:viewPay,pkg:viewPkg,strat:viewStrat}[S.tab]||viewDash)();
+  const title=S.tab==='meet'?'':`<div class="print-title"><b class="font-head" style="font-size:16px">${esc(S.name)}</b> — ${TABS.find(t=>t[0]===S.tab)[1]} · ${S.vatOn?`Cash Flow รวม VAT ${S.vat}%`:'Cash Flow ไม่รวม VAT'} · Cut-Off ${dLabel(M.cut)}</div>`;
+  $('#main').innerHTML=title+({dash:viewDash,gantt:viewGantt,fc:viewFc,pay:viewPay,pkg:viewPkg,strat:viewStrat,meet:viewMeet}[S.tab]||viewDash)();
   if(S.tab==='dash')drawCharts();
   if(window.lucide)lucide.createIcons();
   if($('#gLeft')){$('#gLeft').scrollLeft=sx.gl||0;$('#gRight').scrollLeft=sx.gr||0;bindSplit()}
@@ -1269,7 +1918,7 @@ function addMenu(){
   const b=(act,icon,label)=>`<button class="btn" data-act="${act}" style="justify-content:flex-start;padding:10px 12px"><i data-lucide="${icon}"></i>${label}</button>`;
   openModal('เพิ่ม / แก้ไขข้อมูล',`<div style="display:grid;gap:8px">
     ${b('addTask','list-plus','กิจกรรมใหม่')}${b('groupForm','folder-plus','กลุ่มงานใหม่')}${b('logForm','notebook-pen','Weekly Log')}
-    ${b('twoForm','flag','2 Week Target')}${b('ipcForm','receipt','งวดเบิกจ่าย (IPC)')}${b('budget','wallet','แผนงบประมาณและแหล่งเงิน')}
+    ${b('meetNew','calendar-plus','วาระการประชุมติดตามงาน (ทุก 2 สัปดาห์)')}${b('twoForm','flag','2 Week Target')}${b('ipcForm','receipt','งวดเบิกจ่าย (IPC)')}${b('budget','wallet','แผนงบประมาณและแหล่งเงิน')}
     <small style="color:var(--sub)">แก้ของเดิม: กดรหัสงาน ✎ ใน Master Schedule หรือปุ่มดินสอท้ายแถว · ข้อมูลบันทึกอัตโนมัติในเบราว์เซอร์เครื่องนี้</small></div>`);
 }
 const removeAt=(key,i,label)=>ask('ลบรายการ',`ลบ${label}นี้?`,()=>{S[key].splice(i,1);update();toast('ลบแล้ว (กดเลิกทำได้)','ok')});
@@ -1417,7 +2066,9 @@ const PRINT_W=1060, PRINT_H=715;
 function preparePrint(){
   if(printing)return;
   printing=true;
-  const main=$('#main');main.style.width=PRINT_W+'px';
+  const main=$('#main');
+  if(S.tab==='meet'){$('#pageStyle').textContent='@page{size:A4 portrait;margin:12mm}';main.style.width='700px';render();return}
+  main.style.width=PRINT_W+'px';
   render();
   let need=PRINT_W;
   if(S.tab==='gantt'){need=$('#gLeft').scrollWidth+$('#gRight').firstElementChild.offsetWidth+8;main.querySelectorAll('.gantt').forEach(g=>g.style.width=need+'px')}
@@ -1430,7 +2081,7 @@ function preparePrint(){
   if(h*zoom>PRINT_H&&h*zoom<PRINT_H*1.35)zoom=PRINT_H/h; // ล้นเล็กน้อย: ย่อให้จบในหน้าเดียว
   main.style.zoom=zoom;
 }
-function endPrint(){if(!printing)return;printing=false;const m=$('#main');m.style.width='';m.style.zoom='';render()}
+function endPrint(){if(!printing)return;printing=false;$('#pageStyle').textContent='';const m=$('#main');m.style.width='';m.style.zoom='';render()}
 window.addEventListener('beforeprint',preparePrint);
 let rz=0;window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(!printing&&(S.tab==='gantt'||S.tab==='fc'))render()},200)});
 window.addEventListener('afterprint',endPrint);
@@ -1445,6 +2096,19 @@ const ACT={
   collapse:v=>{S.collapsed[v]=!S.collapsed[v];update()}, info:(v,el)=>taskForm(+el.dataset.i), io:ioModal, close:closeModal, monthly:monthlyModal, line:copyLine, undo, addMenu, budget:budgetForm,
   addTask:v=>taskForm(null,v), groupForm:v=>groupForm(v), groupDel,
   logForm:v=>logForm(v==null?null:+v), logDel:v=>removeAt('log',+v,' Weekly Log '),
+  meetForm:v=>meetForm(v||null), meetNew:()=>meetForm(null), meetOpen:v=>{S.meetSel=v;meetEdit=-1;S.tab='meet';update();window.scrollTo(0,0)}, meetBack:()=>{S.meetSel='';meetEdit=-1;update()},
+  meetDel:v=>{const m=S.meetings.find(x=>x.id===v);ask('ลบการประชุม',`ลบบันทึกการประชุมครั้งที่ ${m.no} (${dShort(m.date)})? กดเลิกทำได้`,()=>{S.meetings=S.meetings.filter(x=>x!==m);if(S.meetSel===v)S.meetSel='';update()})},
+  cardForm:v=>cardForm(v==null?null:+v), rowForm:v=>rowForm(v==null?null:+v),
+  rowsFromFollow,
+  meetImport:meetImportForm, mEdit:v=>{const ta=$('textarea.ol-edit');if(ta)ta.dispatchEvent(new Event('change',{bubbles:true}));meetEdit=+v;render();setTimeout(()=>{const t=$('textarea.ol-edit');if(t){t.focus();t.setSelectionRange(t.value.length,t.value.length)}},0)},
+  mEditDone:()=>{const ta=$('textarea.ol-edit');if(ta)ta.dispatchEvent(new Event('change',{bubbles:true}));meetEdit=-1;update()},
+  meetTpl:meetTplForm, meetTplReset:()=>ask('คืนค่า Template','คืน Template วาระเป็นรูปแบบรายงานติดตาม KCK (7 ข้อ) (การประชุมที่สร้างแล้วไม่เปลี่ยน)',()=>{S.meetTpl=MEET_TPL.map(x=>({...x}));update()}),
+  mItemForm:v=>meetItemForm(v==null?null:+v), actForm:v=>actionForm(v==null?null:+v),
+  mItemMove:v=>{const m=curMeet(),[i,d]=v.split(':').map(Number),j=i+d;if(!m||j<0||j>=m.items.length)return;[m.items[i],m.items[j]]=[m.items[j],m.items[i]];update()},
+  meetSnap:()=>{const m=curMeet();ask('ดึงข้อมูลแผนล่าสุด',`แทนข้อมูลความก้าวหน้า/งาน/ปัญหาในบันทึกครั้งที่ ${m.no} ด้วยข้อมูลปัจจุบันจากแผน (คำนวณ ณ วันประชุม) ข้อความที่พิมพ์ไว้ไม่หาย`,()=>{m.snap=meetSnapshot(m);update();toast('อัปเดตข้อมูลแล้ว','ok')})},
+  meetFinal:()=>{const m=curMeet();m.final=!m.final;update();toast(m.final?'บันทึกเป็นรายงานการประชุมแล้ว':'กลับเป็นร่างวาระ','ok')},
+  meetLine:()=>copyText(meetLineText(curMeet()),'คัดลอกสรุปการประชุมแล้ว วางใน LINE ได้เลย'),
+  meetDoc:()=>{const m=curMeet();meetWord(m);toast('ดาวน์โหลดไฟล์ Word แล้ว','ok')},
   twoForm:v=>twoForm(v==null?null:+v), twoDel:v=>removeAt('two',+v,' 2 Week Target '),
   confirm:()=>{const cb=confirmCb;confirmCb=null;closeModal();cb&&cb()},
   print:()=>{preparePrint();setTimeout(()=>window.print(),250)},
@@ -1469,15 +2133,24 @@ const ACT={
   tplWbs:()=>saveCsv('template_wbs.csv',[WBS_HEAD,['N1','ตัวอย่างกิจกรรม','F4FS+2',10,'','','',100000,0,'F','N','','','','','']]),
   tplPay:()=>saveCsv('template_payment.csv',[PAY_HEAD.slice(0,10),['IPC-TEMPLATE-001','Progress','E',1,'2027-02',100000,0,0,7,'Draft']])
 };
+document.addEventListener('mousedown',e=>{if(e.target.closest('[data-act="mEditDone"],[data-act="mEdit"]'))e.preventDefault()});
 document.addEventListener('click',e=>{
   if(e.target.id==='modal'){if(!$('#modal form'))closeModal();return}
   const el=e.target.closest('[data-act]');
   if(el&&ACT[el.dataset.act])ACT[el.dataset.act](el.dataset.v,el);
 });
 document.addEventListener('keydown',e=>{
+  if(e.key==='Tab'&&e.target.matches('textarea.ol-edit')){
+    e.preventDefault();const t=e.target,v=t.value,s0=t.selectionStart,s1=t.selectionEnd;
+    const a=v.lastIndexOf('\n',s0-1)+1;let b=v.indexOf('\n',s1);if(b<0)b=v.length;
+    const lines=v.slice(a,b).split('\n'), out=lines.map(l=>e.shiftKey?l.replace(/^ {1,2}/,''):'  '+l);
+    const d0=out[0].length-lines[0].length, tot=out.join('\n').length-(b-a);
+    t.value=v.slice(0,a)+out.join('\n')+v.slice(b);t.selectionStart=Math.max(a,s0+d0);t.selectionEnd=Math.max(a,s1+tot);
+    return;
+  }
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&!e.shiftKey&&!e.target.matches('input,textarea,select')&&!$('#modal.show')){e.preventDefault();undo()}
-  if(e.key==='Escape')closeModal();
-  if(e.key==='Enter'&&e.target.matches('div[data-act]'))e.target.click();
+  if(e.key==='Escape'){if(meetEdit>=0&&!$('#modal.show')){ACT.mEditDone();return}closeModal()}
+  if(e.key==='Enter'&&e.target.matches('div[data-act],tr[data-act]'))e.target.click();
   if(e.key==='Enter'&&e.target.matches('input[data-k]'))e.target.blur();
 });
 document.addEventListener('change',e=>{
@@ -1513,6 +2186,11 @@ document.addEventListener('change',e=>{
     return update();
   }
   if(a==='pst'){const p=S.payments.find(x=>x.uid===b);const old={...p};p.status=v;touchCash(old,p);update();return toast(`${p.doc}: ${v}`,'ok')}
+  if(a==='mi'||a==='ma'){
+    const m=curMeet();if(!m)return;
+    if(a==='mi'){const it=m.items[+b];if(it&&c==='body'){it.body=el.value.replace(/\s+$/,'');return save()}return}
+    const x=m.actions[+b];if(x&&ACT_STATUS.includes(v))x.status=v;return update();
+  }
   if(a==='ll'){S.llStatus[k.slice(3)]=v;return update()}
   if(a==='cash'){
     if(v===''){delete S.cashOv[b];return update()}
@@ -1665,6 +2343,7 @@ async function loadSheet({quiet}={}){
   const {state,base}=fromSheet(j);
   UI_FIELDS.forEach(k=>{if(S&&S[k]!==undefined)state[k]=S[k]});
   if(S)state.cutoff=S.cutoff;
+  if(S)['meetings','meetTpl','meetTplV','meetSel'].forEach(k=>{if(S[k]!==undefined)state[k]=S[k]});   // บันทึกประชุมเก็บในเบราว์เซอร์ ไม่อยู่ในชีท
   S=state;SYNC.base=base;SYNC.mode='ok';SYNC.loadedAt=Date.now();SYNC.err='';
   hist=[];lastSig=dataSig();render();syncBadge();
   if(diff(base,dataPart(S)))scheduleSync(500);     // เขียนข้อมูลตั้งต้นที่ชีทยังไม่มี
